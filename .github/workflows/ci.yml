@@ -52,3 +52,37 @@ jobs:
       - run: npm run build:pages
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: fintrack
+          POSTGRES_PASSWORD: local_ci
+          POSTGRES_DB: fintrack_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fintrack -d fintrack_test"
+          --health-interval 3s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Compilar a imagem de produção
+        run: docker build -t fintrack-ci FinTrack
+      - name: Iniciar com banco vazio e verificar a API e o frontend
+        env:
+          DATABASE_URL: postgresql://fintrack:local_ci@127.0.0.1:5432/fintrack_test
+          RENDER_EXTERNAL_URL: https://fintrack-ci.onrender.com
+        run: |
+          docker run -d --name fintrack --network host -e DATABASE_URL -e RENDER_EXTERNAL_URL fintrack-ci
+          trap 'docker logs fintrack' EXIT
+          url=http://127.0.0.1:10000
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 "$url/api/health"
+          curl -fsS "$url/api/ready" | grep -F '"status":"ok"'
+          curl -fsS -H 'Accept: text/html' "$url/app/movimentacoes" | grep -F '<title>FinTrack</title>'
+          curl -fsS -X POST -H "Origin: $RENDER_EXTERNAL_URL" "$url/api/auth/demo" | grep -q '"demo":true'

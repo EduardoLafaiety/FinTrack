@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import type { User } from '../shared/types'
 
 export interface Preferences {
@@ -43,22 +43,21 @@ function readMotion() {
   }
 }
 
+// A capa e o painel devem respeitar o sistema desde o primeiro quadro, inclusive no Pages.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+function subscribeToMotion(notify: () => void) {
+  reducedMotion.addEventListener('change', notify)
+  return () => reducedMotion.removeEventListener('change', notify)
+}
+
 export function useSettings(id?: string) {
   const key = 'fintrack.preferences.' + (id || 'visitor')
   const [memory, remember] = useState<Record<string, Preferences>>({})
   const prefs = memory[key] || readPrefs(key)
   const [choice, choose] = useState(readMotion)
-  // No Pages, a demonstração inicia animada. Uma pausa salva no FinTrack tem prioridade.
-  const [system, setSystem] = useState(() => !__PAGES__ && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const system = useSyncExternalStore(subscribeToMotion, () => reducedMotion.matches)
   const mode = choice ?? (prefs.paused ? 'off' : 'auto')
   const motion = mode === 'auto' ? !system : mode === 'on'
-  useEffect(() => {
-    if (__PAGES__) return
-    const m = matchMedia('(prefers-reduced-motion: reduce)')
-    const listener = () => setSystem(m.matches)
-    m.addEventListener('change', listener)
-    return () => m.removeEventListener('change', listener)
-  }, [])
   function save(patch: Partial<Preferences>) {
     const next = { ...prefs, ...patch }
     remember((state) => ({ ...state, [key]: next }))

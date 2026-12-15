@@ -6,13 +6,14 @@ from time import monotonic
 
 from fastapi import FastAPI, Request
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from . import auth, catalog, ledger, planning
-from .config import APP_ORIGIN, PRODUCTION, ROOT
+from .config import APP_ORIGIN, PRODUCTION, RENDER_ORIGIN, ROOT
 from .db import engine
 from .errors import Problem, configure_errors, failure
 
@@ -54,7 +55,7 @@ class Guard:
         if request.method in {"GET", "HEAD"}:
             return None
         origin = request.headers.get("origin")
-        if (origin and origin != APP_ORIGIN) or request.headers.get(
+        if (origin and origin not in (APP_ORIGIN, RENDER_ORIGIN)) or request.headers.get(
             "sec-fetch-site"
         ) == "cross-site":
             return Problem(403, "Origem da solicitação não permitida.")
@@ -146,6 +147,21 @@ def create_app() -> FastAPI:
     app = FastAPI(openapi_url=None, redirect_slashes=False, lifespan=lifespan)
     app.add_middleware(Guard)
     configure_errors(app)
+
+    @app.get("/api/health")
+    async def health():
+        # As sondagens periódicas não devem manter um banco sob demanda acordado.
+        return {"status": "ok"}
+
+    @app.get("/api/ready")
+    def ready():
+        try:
+            with engine.connect() as connection:
+                connection.execute(text('SELECT 1 FROM "User" LIMIT 0'))
+        except SQLAlchemyError:
+            raise Problem(503, "Banco de dados indisponível.") from None
+        return {"status": "ok"}
+
     for module in (auth, catalog, ledger, planning):
         app.include_router(module.router, prefix="/api")
     if PRODUCTION:

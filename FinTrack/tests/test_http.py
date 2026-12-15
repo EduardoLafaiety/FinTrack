@@ -6,6 +6,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import delete
+from sqlalchemy.exc import OperationalError
 
 from server import app, auth
 from server.db import SessionLocal
@@ -46,6 +47,32 @@ def test_unknown_api_endpoint_never_falls_back_to_html(production):
     response = production.get("/api/missing", headers={"Accept": "text/html"})
     assert response.status_code == 404
     assert response.json() == {"message": "Rota não encontrada."}
+
+
+def test_deployment_checks(production, monkeypatch):
+    assert production.get("/api/ready").json() == {"status": "ok"}
+
+    def offline():
+        raise OperationalError("SELECT", {}, RuntimeError("Detalhe privado"))
+
+    monkeypatch.setattr(app.engine, "connect", offline)
+    assert production.get("/api/health").json() == {"status": "ok"}
+    unavailable = production.get("/api/ready")
+    assert unavailable.status_code == 503
+    assert unavailable.headers["cache-control"] == "no-store"
+    assert unavailable.json() == {"message": "Banco de dados indisponível."}
+
+
+def test_render_and_custom_domain_are_exact_origins(production, monkeypatch):
+    render = "https://fintrack-demo.onrender.com"
+    monkeypatch.setattr(app, "RENDER_ORIGIN", render)
+    for origin in (ORIGIN, render):
+        # Um formulário vazio passa pela checagem de origem e falha na validação.
+        response = production.post("/api/auth/login", json={}, headers={"Origin": origin})
+        assert response.status_code == 400
+    for origin in (ORIGIN + ".example", render + ".example", "https://other.onrender.com"):
+        response = production.post("/api/auth/login", json={}, headers={"Origin": origin})
+        assert response.status_code == 403
 
 
 def test_secure_cookies_and_private_responses(production):

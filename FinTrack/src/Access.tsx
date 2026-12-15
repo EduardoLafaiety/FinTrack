@@ -287,10 +287,17 @@ export function Profile({
               />
             </label>
             <label className="check">
-              <input type="checkbox" checked={paused ?? !settings.motion} onChange={(e) => pause(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={paused ?? !settings.motion}
+                onChange={(e) => pause(e.target.checked)}
+                aria-describedby={settings.system ? 'motion-help' : undefined}
+              />
               Reduzir movimento
             </label>
-            {settings.system && <p>Seu sistema reduz o movimento. Desmarque para ativar os efeitos só no FinTrack.</p>}
+            {settings.system && (
+              <p id="motion-help">Seu sistema reduz o movimento. Desmarque para ativar os efeitos só no FinTrack.</p>
+            )}
             <label className="check">
               <input type="checkbox" checked={hidden} onChange={(e) => hide(e.target.checked)} />
               Ocultar valores

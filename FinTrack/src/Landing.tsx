@@ -127,9 +127,17 @@ function MenuPublic({
         <a className="btn primary" href={routeHref(__PAGES__ ? '/entrar' : '/cadastro')}>
           {accessLabel}
         </a>
-        <button className="link" onClick={() => settings.setMotion(!settings.motion)}>
+        <button
+          type="button"
+          className="link"
+          aria-describedby="motion-status"
+          onClick={() => settings.setMotion(!settings.motion)}
+        >
           {settings.motion ? 'Pausar Animações' : 'Retomar Animações'}
         </button>
+        <span className="sr" role="status" id="motion-status">
+          {settings.motion ? 'Animações ativas.' : 'Animações pausadas.'}
+        </span>
       </div>
     </dialog>
   )
@@ -286,6 +294,7 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
               className="square"
               onClick={() => setMenu(true)}
               aria-label="Abrir menu"
+              aria-haspopup="dialog"
               aria-expanded={menu}
             >
               <Menu />

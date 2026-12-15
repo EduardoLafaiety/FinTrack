@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: fintrack
+    runtime: docker
+    plan: free
+    rootDir: FinTrack
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DATABASE_URL
+        sync: false

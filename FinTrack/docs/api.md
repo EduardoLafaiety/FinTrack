@@ -10,6 +10,15 @@ O cliente consome `/api` na mesma origem. No desenvolvimento, o Vite encaminha e
 - Datas seguem `AAAA-MM-DD` e meses seguem `AAAA-MM`. O banco guarda dias civis como `DATE`. Para lançamentos e confirmações, a data de referência é a do fuso `America/Sao_Paulo` nos perfis cadastrados e 15/12/2026 na demonstração. A expiração das sessões segue sempre o relógio real.
 - Um `PUT` substitui todos os campos editáveis. Para contas e categorias, inclua `archived`. Para recorrências, inclua `paused`. Alterações financeiras e de cadastros auxiliares retornam `{ "id": "…" }`, inclusive nas exclusões.
 
+## Verificação da implantação
+
+As duas consultas são públicas e não retornam dados de usuários.
+
+| Método e rota | O que verifica |
+| --- | --- |
+| `GET /api/health` | Retorna `{"status":"ok"}` quando a API responde. Use nas sondagens periódicas da hospedagem. |
+| `GET /api/ready` | Verifica a conexão com o PostgreSQL e o acesso à tabela `User`. Retorna `{"status":"ok"}` em caso de sucesso e HTTP 503 se a consulta falhar. |
+
 ## Acesso e perfil
 
 | Método e rota | Corpo | Resultado |

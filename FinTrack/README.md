@@ -53,7 +53,7 @@ Para executar só a API, use `uv run --locked python -m server`. O frontend Reac
 - Pelo teclado, use Tab até o botão “Girar a moeda e iluminar o cartão” na capa ou “Girar a moeda, movimentar a nota e iluminar o cartão” no painel e em **Movimentações**. Pressione Enter para ativar o efeito.
 - Abra a demo, passe por uma movimentação recente e observe o dia destacado no gráfico. Use as setas nos pontos da curva. Clique em **Ver todas** e volte pelo navegador para rever a transição em sentido inverso.
 - Em Contas, Categorias, Orçamentos e Recorrências, as peças e os mostradores também acompanham o cursor em toda a janela.
-- A [demonstração no GitHub Pages](https://eduardolafaiety.github.io/FinTrack/) inicia os efeitos 3D automaticamente, mesmo com movimento reduzido no sistema. A aplicação completa segue a preferência do sistema. Para pausar ou retomar as animações, use o menu da capa ou **Meu perfil → Reduzir movimento**. O FinTrack lembra sua escolha neste navegador.
+- A [demonstração no GitHub Pages](https://eduardolafaiety.github.io/FinTrack/) e a aplicação completa acompanham a preferência de movimento reduzido do sistema desde a abertura. Com a pausa ativa, a arte e o ícone da aba mantêm as cores estáticas. Para pausar ou retomar as animações, use o menu da capa ou **Meu Perfil → Reduzir Movimento**. O FinTrack lembra sua escolha neste navegador.
 
 ### Dados de exemplo
 
@@ -138,6 +138,8 @@ O histórico e o CSV usam [o mesmo predicado de busca](server/ledger.py). A expo
 
 ## Arquitetura e modelo de dados
 
+O [diagrama do PostgreSQL](docs/banco-de-dados.md) mostra as sete tabelas da aplicação, as chaves e as relações que vinculam lançamentos, contas e recorrências.
+
 O frontend React usa a [API REST](docs/api.md) em Python. No desenvolvimento, o Vite encaminha `/api` para o Uvicorn. Em produção, o FastAPI serve também os arquivos compilados. A origem única permite usar cookies de sessão sem expor o identificador ao JavaScript.
 
 | Camada | Organização |
@@ -194,6 +196,8 @@ npm run test:e2e
 
 ## Produção
 
+Para publicar a aplicação completa com o [Dockerfile](Dockerfile) e o [Blueprint do Render](../render.yaml), siga o [guia de hospedagem e domínio próprio](docs/publicacao.md). O GitHub Actions testa a imagem com um PostgreSQL vazio. Para instalar diretamente em um servidor, siga os passos abaixo.
+
 1. Configure `DATABASE_URL` para um PostgreSQL dedicado e defina as variáveis abaixo no ambiente do serviço. Mantenha as credenciais no gerenciador de segredos da hospedagem.
 2. Para compilar o frontend, execute `npm ci --include=dev` e `npm run build`. Publique `dist/client/`, `server/` (incluindo `migrations/`), `prisma/fintrack-demo.json`, `.python-version`, `pyproject.toml` e `uv.lock` com os mesmos caminhos.
 3. Instale as dependências de produção com `uv sync --locked --no-dev` e aplique as migrações com `uv run --locked --no-dev python -m server.migrate`. A carga complementar de seis meses é exclusiva para desenvolvimento.
@@ -203,7 +207,7 @@ npm run test:e2e
 | --- | --- |
 | `DATABASE_URL` | URL privada do PostgreSQL com o esquema e a configuração de TLS exigida pelo provedor. |
 | `NODE_ENV` | `production` no processo do servidor. Ativa o cookie seguro e o serviço de arquivos compilados. |
-| `APP_ORIGIN` | Origem pública exata, por exemplo `https://fintrack.example.com`, sem barra final. |
+| `APP_ORIGIN` | Origem pública exata, por exemplo `https://fintrack.example.com`, sem barra final. No Render a origem padrão vem de `RENDER_EXTERNAL_URL`. Use `APP_ORIGIN` para incluir seu domínio próprio. |
 | `HOST` | `127.0.0.1` por padrão. Use `0.0.0.0` se o contêiner precisar aceitar conexões da rede interna. |
 | `PORT` | Porta HTTP interna, por padrão `3001`. |
 
