@@ -26,6 +26,21 @@ test('desktop com filtros, edição e movimento compartilhado entre as páginas 
     await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page')
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
     expect(fits, 'Largura da página ' + name).toBe(true)
+    if (name === 'Contas') await checkSpectrum('fan', motion)
+    if (name === 'Orçamentos' || name === 'Recorrências') await checkSpectrum('dial', motion)
+  }
+
+  async function checkSpectrum(piece: 'fan' | 'dial', motion: 'on' | 'off') {
+    const pieces = page.locator(piece === 'fan' ? '.fan-card' : '.metal-dial')
+    await expect(pieces).toHaveCount(piece === 'fan' ? 3 : 1)
+    for (const item of await pieces.all()) {
+      const layer = item.locator(`.${piece}-spectrum`)
+      await expect(layer).toHaveCSS('animation-name', motion === 'on' ? `${piece}-rgb` : 'none')
+      if (motion === 'on') {
+        await expect(layer).toHaveCSS('animation-duration', '8s')
+        await expect(layer).toHaveCSS('animation-play-state', 'running')
+      }
+    }
   }
 
   async function inspectEditor(action: string, field: string, value: string) {
@@ -100,6 +115,7 @@ test('desktop com filtros, edição e movimento compartilhado entre as páginas 
 
     const foodBudget = page.getByRole('listitem').filter({ hasText: 'Alimentação' })
     await test.step('Persistir a opção de movimento e confirmar um vencimento', async () => {
+      await navigate('Recorrências')
       await changeMotion(true)
       await page.reload()
       await navigate('Orçamentos', 'off')

@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { Tag } from 'lucide-react'
 import type { Category } from '../../shared/types'
 import { viewportPointer } from '../pointer'
+import { spectrum } from '../scene/spectrum'
 import { categoryIcons } from '../ui'
 import './metal.css'
 
@@ -51,16 +52,35 @@ export function Ink() {
 }
 
 function MetalCard({ name }: { name?: string }) {
+  const id = useId()
   return (
     <div className="fan-card">
       <svg viewBox="0 0 320 200" width="100%" height="100%" fill="none">
-        <g stroke="currentColor" strokeWidth=".8">
-          {Array.from({ length: 75 }, (_, i) => (
-            <path
-              key={i}
-              d={`M-14 ${209 + i * 0.38} C ${50 + i * 2} ${90 + i * 3} ${262 - i} ${192 - i * 2.7} 336 ${-20 + i * 2.2}`}
-            />
-          ))}
+        <defs>
+          <linearGradient
+            id={id}
+            gradientUnits="userSpaceOnUse"
+            x1="-80"
+            x2="320"
+            gradientTransform="skewX(22)"
+            spreadMethod="repeat"
+          >
+            {spectrum.map((color, i) => (
+              <stop key={i} offset={i / (spectrum.length - 1)} stopColor={color} />
+            ))}
+          </linearGradient>
+          <mask id={id + '-engraving'} stroke="white" strokeWidth=".8">
+            {Array.from({ length: 75 }, (_, i) => (
+              <path
+                key={i}
+                d={`M-14 ${209 + i * 0.38} C ${50 + i * 2} ${90 + i * 3} ${262 - i} ${192 - i * 2.7} 336 ${-20 + i * 2.2}`}
+              />
+            ))}
+            <path d="M1 183 Q1 199 17 199 H303 Q319 199 319 183 V17" strokeWidth="2" opacity=".8" />
+          </mask>
+        </defs>
+        <g mask={`url(#${id}-engraving)`}>
+          <rect className="fan-spectrum" x="-400" width="800" height="200" fill={`url(#${id})`} />
         </g>
       </svg>
       <i />
@@ -112,6 +132,7 @@ export function Mint({ item }: { item?: Category }) {
 export function Dial({ value, divisions }: { value: number; divisions: number }) {
   const finish = useId()
   const fraction = Math.min(1, value)
+  const pin = `rotate(${fraction * 360})`
   return (
     <svg
       className="metal-dial"
@@ -128,23 +149,38 @@ export function Dial({ value, divisions }: { value: number; divisions: number })
           <stop offset=".76" stopColor="#585949" />
           <stop offset="1" stopColor="#ebe6ce" />
         </linearGradient>
+        <mask id={finish + '-arc'} maskUnits="userSpaceOnUse" x="-60" y="-60" width="120" height="120">
+          <circle
+            className="dial-fill"
+            r="46"
+            pathLength="1"
+            strokeDasharray={fraction + ' 1'}
+            strokeWidth="7"
+            stroke="white"
+          />
+          <g transform={pin}>
+            <circle className="dial-pin-mask" cx="46" r="5" fill="white" />
+          </g>
+        </mask>
       </defs>
       <circle cy="3" r="46" stroke={`url(#${finish})`} strokeWidth="15" />
       <circle r="46" stroke="#161810" strokeWidth="15" />
       <circle r="46" stroke={`url(#${finish})`} strokeWidth="13" />
       <circle r="46" stroke="#24251d" strokeWidth="10" />
-      <g transform="rotate(-90)" stroke="currentColor">
-        <circle
-          className="dial-fill"
-          r="46"
-          pathLength="1"
-          strokeDasharray={fraction + ' 1'}
-          strokeWidth="7"
-        />
+      <g transform="rotate(-90)">
+        {/* Só as cores giram. O arco e o marcador continuam na posição indicada pelo valor. */}
+        <g mask={`url(#${finish}-arc)`}>
+          <circle r="52" fill="currentColor" />
+          {value <= 1 && (
+            <foreignObject className="dial-spectrum" x="-60" y="-60" width="120" height="120">
+              <div style={{ height: '100%', background: `conic-gradient(from 90deg, ${spectrum.join(',')})` }} />
+            </foreignObject>
+          )}
+        </g>
         <circle r="46" pathLength={divisions} strokeDasharray=".09 .91" stroke="#111112" strokeWidth="8" />
         <circle r="34" pathLength={divisions} strokeDasharray=".12 .88" stroke="#a9ad9c" strokeWidth="4" />
-        <g transform={`rotate(${fraction * 360})`}>
-          <circle className="dial-pin" cx="46" r="4" strokeWidth="2" fill="var(--ink)" />
+        <g transform={pin}>
+          <circle className="dial-pin" cx="46" r="3.6" fill="var(--ink)" />
         </g>
       </g>
       <path d="M-9 0H9M0 -9V9" stroke="#8c907f" />

@@ -96,7 +96,7 @@ A abertura usa marfim e tinta oliva. No painel, o lima identifica a ação princ
 - A [foto das duas faces da moeda de 1 real de 2013](src/scene/assets/real.jpg) é de [Awmcphee, via Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brazil_R%2401_2013.jpg), sob CC0 1.0. A [imagem da cédula de US$ 100](src/scene/assets/usd-100.jpg) vem do [U.S. Currency Education Program](https://www.uscurrency.gov/denominations/100) e mantém a marca **SPECIMEN**.
 - A renderização pausa fora de quadro. Sem WebGL 2, a [projeção em CSS e Canvas](src/scene/fallback.ts) preserva a composição. No toque, só **Explorar 3D** captura o gesto. Use **Sair do 3D** para voltar à rolagem normal. O modo de movimento reduzido desativa a inclinação e as viagens da câmera.
 - Os números são texto e aparecem com o valor final. Em Relatórios, use Tab e Enter para abrir os lançamentos de uma data ou consulte **Ver saldos em tabela**. Iniciais e visibilidade ficam salvas por perfil neste navegador. Ocultar valores protege a leitura casual da tela. Editores e arquivos exportados continuam oferecendo acesso aos dados.
-- O leque de Contas, a moeda de Categorias e a régua dos Orçamentos são [componentes locais](src/manage/Metal.tsx). As transições de página usam a API View Transitions quando disponível. O acesso direto a uma URL funciona sem animação.
+- O [leque de Contas e os mostradores de Orçamentos e Recorrências](src/manage/Metal.tsx) usam a mesma paleta RGB do cartão da capa. A cor percorre a gravura e os segmentos preenchidos em oito segundos. O marcador indica o valor atual e o arco fica vermelho quando o gasto excede o limite total. As transições de página usam a API View Transitions quando disponível.
 
 ## Regras financeiras
 

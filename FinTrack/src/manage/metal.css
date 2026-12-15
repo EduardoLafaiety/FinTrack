@@ -56,7 +56,20 @@
 .fan-card svg {
   position: absolute;
   inset: 0;
-  color: var(--primary);
+}
+
+/* Duas voltas do espectro passam sob a gravura sem mover as linhas do cartão. */
+.workspace[data-motion='on'] .fan-spectrum {
+  transform-box: fill-box;
+  animation: fan-rgb 8s linear infinite;
+}
+body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spectrum) {
+  animation-play-state: paused;
+}
+@keyframes fan-rgb {
+  to {
+    transform: translateX(50%);
+  }
 }
 
 .fan-card i {
@@ -87,6 +100,8 @@
 }
 
 .fan-card strong {
+  z-index: 1;
+  text-shadow: 0 1px 2px #090a07, 0 0 4px #090a07;
   text-overflow: ellipsis;
   overflow: hidden;
   max-width: 54%;
@@ -169,7 +184,18 @@
   color: var(--red);
 }
 .dial-pin {
+  color: var(--ink);
   filter: drop-shadow(0 0 3px currentColor);
+}
+.workspace[data-motion='on'] .dial-spectrum {
+  /* A origem do viewBox (-60, -60, 120, 120) é o eixo do ponteiro. */
+  transform-origin: 0 0;
+  animation: dial-rgb 8s linear infinite;
+}
+@keyframes dial-rgb {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .workspace[data-motion='on'] .manage-hero {
@@ -190,7 +216,7 @@
   animation: read-dial 780ms var(--ease) backwards;
   transition: stroke-dasharray 350ms var(--ease);
 }
-.workspace[data-motion='on'] .dial-pin {
+.workspace[data-motion='on'] :is(.dial-pin, .dial-pin-mask) {
   animation: set-dial 360ms 500ms var(--ease) backwards;
 }
 .workspace[data-motion='on'] .fan-card {
