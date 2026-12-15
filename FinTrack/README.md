@@ -49,8 +49,8 @@ Para executar só a API, use `uv run --locked python -m server`. O frontend Reac
 
 ### Movimento e interações
 
-- Mova o cursor pela janela para inclinar a cena. Passe sobre o cartão para revelar o metal claro. Clique ou toque nele para girar a moeda de 1 real na capa ou movimentar a cédula de US$ 100 no painel e em **Movimentações**.
-- Pelo teclado, use Tab até o botão “Girar a moeda e iluminar o cartão” na capa ou “Movimentar a nota e iluminar o cartão” no painel e em **Movimentações**. Pressione Enter para ativar o efeito.
+- Mova o cursor pela janela para inclinar a cena. Passe sobre o cartão para revelar o metal claro. Na capa, no painel e em **Movimentações**, clique ou toque no cartão para girar a moeda de R$ 1 e movimentar a cédula de US$ 100.
+- Pelo teclado, use Tab até o botão “Girar a moeda e iluminar o cartão” na capa ou “Girar a moeda, movimentar a nota e iluminar o cartão” no painel e em **Movimentações**. Pressione Enter para ativar o efeito.
 - Abra a demo, passe por uma movimentação recente e observe o dia destacado no gráfico. Use as setas nos pontos da curva. Clique em **Ver todas** e volte pelo navegador para rever a transição em sentido inverso.
 - Em Contas, Categorias, Orçamentos e Recorrências, as peças e os mostradores também acompanham o cursor em toda a janela.
 - A [demonstração no GitHub Pages](https://eduardolafaiety.github.io/FinTrack/) inicia os efeitos 3D automaticamente, mesmo com movimento reduzido no sistema. A aplicação completa segue a preferência do sistema. Para pausar ou retomar as animações, use o menu da capa ou **Meu perfil → Reduzir movimento**. O FinTrack lembra sua escolha neste navegador.
@@ -90,7 +90,7 @@ O seletor de mês, a ação **Nova movimentação** e a navegação acompanham a
 
 ### Como a identidade acompanha os dados
 
-A abertura combina branco lavanda e grafite. No painel, o lilás elétrico destaca a ação principal, a seleção e os pontos do gráfico. O [traço RGB](src/scene/RgbStroke.tsx) contorna a moeda na capa, conecta o saldo ao cartão no painel e sublinha os destaques das páginas financeiras. As pontas se apagam gradualmente. A linha do gráfico, a gravação e o ícone da moeda de Categorias acompanham o mesmo ciclo de oito segundos em vermelho, laranja, amarelo, verde, ciano, azul, violeta e rosa. O modo de movimento reduzido mantém as cores estáticas. Anton, Mona Sans, Bodoni Moda e os algarismos tabulares de Inter são servidos localmente.
+A abertura combina branco e preto. O painel tem fundo preto, com texto branco e contornos claros nos botões principais e nas opções selecionadas. Os textos da interface usam iniciais maiúsculas e preservam a grafia das frases decorativas e dos dados cadastrados. O [traço RGB](src/scene/RgbStroke.tsx) contorna a moeda na capa, conecta o saldo ao cartão no painel e sublinha os destaques das páginas financeiras. As pontas se apagam gradualmente. A linha do gráfico, a gravação e o ícone da moeda de Categorias acompanham o mesmo ciclo de oito segundos em vermelho, laranja, amarelo, verde, ciano, azul, violeta e rosa. O modo de movimento reduzido mantém as cores estáticas. Anton, Mona Sans, Bodoni Moda e os algarismos tabulares de Inter são servidos localmente.
 
 - O símbolo e o nome FinTrack compartilham a faixa RGB nos cabeçalhos, no menu, no rodapé e nos cartões. Na capa clara, as cores são mais profundas para preservar o contraste. O [ícone da aba](src/scene/brand.ts) acompanha o ciclo de oito segundos e se adapta ao tema do navegador. Ao pausar os efeitos, o ícone volta ao degradê fixo.
 - A [cena compartilhada](src/scene/Studio.tsx) mede âncoras no HTML e interpola a última pose exibida até o próximo destino. Three.js projeta o ponteiro sobre a superfície do cartão. A [máscara de revelação](src/scene/finish.ts) acompanha as coordenadas da gravura e se dissipa em cerca de 800 ms.

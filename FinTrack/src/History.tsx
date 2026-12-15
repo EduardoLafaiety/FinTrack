@@ -51,7 +51,7 @@ export function ExportButton({ filter, disabled }: { filter: Filter; disabled?: 
 }
 
 const display = (entity?: Account | Category) =>
-  entity ? entity.name + (entity.archived ? ' (arquivada)' : '') : '—'
+  entity ? entity.name + (entity.archived ? ' (Arquivada)' : '') : '—'
 
 // A luz se desloca só na linha apontada, sem atualizar o estado da lista.
 function followRow(event: PointerEvent<HTMLButtonElement>) {
@@ -245,7 +245,11 @@ export function History({
           </label>
           <label className="field">
             Conta
-            <select value={filter.accountId || ''} onChange={(e) => update({ accountId: e.target.value })}>
+            <select
+              className="verbatim"
+              value={filter.accountId || ''}
+              onChange={(e) => update({ accountId: e.target.value })}
+            >
               <option value="">Todas</option>
               {manage.accounts.map((a) => (
                 <option value={a.id} key={a.id}>
@@ -256,7 +260,11 @@ export function History({
           </label>
           <label className="field">
             Categoria
-            <select value={filter.categoryId || ''} onChange={(e) => update({ categoryId: e.target.value })}>
+            <select
+              className="verbatim"
+              value={filter.categoryId || ''}
+              onChange={(e) => update({ categoryId: e.target.value })}
+            >
               <option value="">Todas</option>
               {manage.categories.map((c) => (
                 <option value={c.id} key={c.id}>

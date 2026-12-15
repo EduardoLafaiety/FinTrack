@@ -136,8 +136,9 @@ dialog:has(.transaction-detail) .section-head {
 }
 .editor-type :checked + span,
 .editor-swatch:not(.editor-palette) :checked + span {
-  color: var(--dark);
-  background: var(--primary);
+  color: var(--primary);
+  background: var(--dark);
+  box-shadow: inset 0 0 0 2px currentColor;
 }
 .editor-type :focus-visible + span,
 .editor-swatch :focus-visible + span {
@@ -164,7 +165,7 @@ dialog:has(.transaction-detail) .section-head {
   width: 44px;
   height: 44px;
 }
-.editor-swatch label:hover span {
+.editor-swatch label:hover input:not(:checked) + span {
   box-shadow: 0 0 0 1px var(--line);
 }
 .editor-palette span {
@@ -174,7 +175,7 @@ dialog:has(.transaction-detail) .section-head {
 }
 .editor-palette svg {
   background: var(--dark);
-  color: #fff;
+  color: var(--paper);
   border-radius: 50%;
   padding: 2px;
 }

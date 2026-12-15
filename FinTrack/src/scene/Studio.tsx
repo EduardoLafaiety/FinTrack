@@ -34,7 +34,7 @@ function mount(host: HTMLDivElement) {
   const base = shade('left:-2%;width:101%;height:20%'),
     contact = shade('left:0;width:43%;height:11%'),
     bill = shade('height:13%'),
-    real = shade('left:12%;width:26%;top:23%;height:11%')
+    real = shade('height:11%')
   let currency: Currency | undefined
   let disposed = false
   loadCurrency().then((value) => {
@@ -171,7 +171,7 @@ function mount(host: HTMLDivElement) {
     if (elapsed === 1) from = undefined
     const t = elapsed * elapsed * (3 - 2 * elapsed)
     current = from && elapsed < 1 ? interpolate(from, target, t) : target
-    const { hero, macro, width, height } = current
+    const { macro, width, height } = current
     const active = options.motion && !modals
     // Inicie o giro depois do primeiro desenho. A criação das texturas e a
     // compilação dos shaders podem consumir a duração inteira da entrada.
@@ -219,7 +219,10 @@ function mount(host: HTMLDivElement) {
     bill.style.width = 50 - macro * 15 + pulse * 4 + '%'
     bill.style.opacity = String(currency.bill ? 0.8 - 0.6 * pulse : 0)
     bill.style.top = 89 - macro * 5 + '%'
-    real.style.opacity = String(currency.coin ? hero : 0)
+    real.hidden = !currency.coin
+    real.style.left = rig.coinShadow.left + '%'
+    real.style.top = rig.coinShadow.top + '%'
+    real.style.width = rig.coinShadow.width + '%'
     finish ??= new Finish(currency)
     engine ??= initialize(finish)
     // O cartão acompanha o mesmo ciclo das linhas visíveis.

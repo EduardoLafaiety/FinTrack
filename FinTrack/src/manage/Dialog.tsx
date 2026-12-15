@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type FormEvent } from 'react'
+import { useLayoutEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Trash2 } from 'lucide-react'
 import type { Kind } from '../../shared/types'
 import type { Editor, ManageProps } from '../model'
@@ -21,10 +21,14 @@ const entities = {
 
 interface Confirmation {
   title: string
-  prompt: string
+  prompt: ReactNode
   button: string
   success: string
   submit: () => Promise<void>
+}
+
+function quoted(value: string) {
+  return <span className="verbatim">“{value}”</span>
 }
 
 function confirmation(
@@ -39,10 +43,12 @@ function confirmation(
   if (removing && editor.kind === 'category') {
     return {
       title: 'Excluir categoria?',
-      prompt:
-        '“' +
-        editor.item.name +
-        '” será excluída. Se estiver em uso, escolha outra categoria para receber suas movimentações, orçamentos e recorrências.',
+      prompt: (
+        <>
+          {quoted(editor.item.name)} será excluída. Se estiver em uso, escolha outra categoria para
+          receber suas movimentações, orçamentos e recorrências.
+        </>
+      ),
       button: 'Excluir',
       success: 'Categoria excluída.',
       submit: () => api(path, 'DELETE', replacementId ? { replacementId } : {}),
@@ -57,13 +63,12 @@ function confirmation(
           ' (' +
           monthLabel(editor.item.month) +
           ') será removido. As despesas serão mantidas.'
-        : '“' +
-          (editor.item.description || 'Transferência') +
-          '” de ' +
-          amountText(editor.item.amount) +
-          ' em ' +
-          date(editor.item.date) +
-          ' será removida do histórico. Esta ação é permanente.'
+        : (
+          <>
+            {quoted(editor.item.description || 'Transferência')} de {amountText(editor.item.amount)} em{' '}
+            {date(editor.item.date)} será removida do histórico. Esta ação é permanente.
+          </>
+        )
     return {
       title: budget ? 'Excluir orçamento?' : 'Excluir movimentação?',
       prompt,
@@ -77,15 +82,12 @@ function confirmation(
     if (editor.action === 'confirm') {
       return {
         title: 'Confirmar ocorrência?',
-        prompt:
-          entryTypes[type] +
-          ' de ' +
-          amountText(amount) +
-          ' em ' +
-          date(nextDate) +
-          ' para “' +
-          description +
-          '”. A movimentação entrará no saldo e no histórico.',
+        prompt: (
+          <>
+            {entryTypes[type]} de {amountText(amount)} em {date(nextDate)} para {quoted(description)}.
+            A movimentação entrará no saldo e no histórico.
+          </>
+        ),
         button: 'Confirmar',
         success: 'Ocorrência confirmada.',
         submit: () => api(path + '/confirm', 'POST', { date: nextDate }),
@@ -94,9 +96,11 @@ function confirmation(
     if (editor.action === 'toggle') {
       return {
         title: paused ? 'Retomar recorrência?' : 'Pausar recorrência?',
-        prompt: paused
-          ? '“' + description + '” voltará à agenda com vencimento em ' + date(nextDate) + '.'
-          : '“' + description + '” sairá da agenda. As movimentações já confirmadas serão mantidas.',
+        prompt: paused ? (
+          <>{quoted(description)} voltará à agenda com vencimento em {date(nextDate)}.</>
+        ) : (
+          <>{quoted(description)} sairá da agenda. As movimentações já confirmadas serão mantidas.</>
+        ),
         button: paused ? 'Retomar' : 'Pausar',
         success: paused ? 'Recorrência retomada.' : 'Recorrência pausada.',
         submit: () =>
@@ -122,16 +126,16 @@ function confirmation(
     const entity = editor.kind === 'account' ? 'conta' : 'categoria'
     return {
       title: (archived ? 'Restaurar ' : 'Arquivar ') + entity + '?',
-      prompt: archived
-        ? '“' +
-          name +
-          '” voltará a aparecer em novos lançamentos. As recorrências pausadas continuarão em pausa.'
-        : '“' +
-          name +
-          '” sairá das opções para novos lançamentos. As recorrências vinculadas serão pausadas. ' +
-          (editor.kind === 'account'
+      prompt: archived ? (
+        <>{quoted(name)} voltará a aparecer em novos lançamentos. As recorrências pausadas continuarão em pausa.</>
+      ) : (
+        <>
+          {quoted(name)} sairá das opções para novos lançamentos. As recorrências vinculadas serão pausadas.{' '}
+          {editor.kind === 'account'
             ? 'O histórico e o saldo consolidado serão mantidos.'
-            : 'O histórico será mantido.'),
+            : 'O histórico será mantido.'}
+        </>
+      ),
       button: archived ? 'Restaurar' : 'Arquivar',
       success: archived ? 'Item restaurado.' : 'Item arquivado.',
       submit: () => api(path, 'PUT', { name, type, ...data, archived: !archived }),
@@ -175,7 +179,7 @@ function EditorDialog(props: ManageProps & { editor: Editor }) {
   const accountName = (id: string) => props.accounts.find((item) => item.id === id)?.name
   const sign = transaction?.type === 'INCOME' ? '+ ' : transaction?.type === 'EXPENSE' ? '− ' : ''
   const title = transaction ? (
-    <span className="transaction-heading">{transaction.description || 'Transferência'}</span>
+    <span className="transaction-heading verbatim">{transaction.description || 'Transferência'}</span>
   ) : editor.item ? (
     editTitle
   ) : (
@@ -252,9 +256,11 @@ function EditorDialog(props: ManageProps & { editor: Editor }) {
                 {visibleAmount(transaction.amount, props.hidden)}
               </strong>
               <p>
-                {accountName(transaction.accountId)}
-                {transaction.destinationId && <> → {accountName(transaction.destinationId)}</>} ·{' '}
-                {date(transaction.date)}
+                <span className="verbatim">
+                  {accountName(transaction.accountId)}
+                  {transaction.destinationId && <> → {accountName(transaction.destinationId)}</>}
+                </span>{' '}
+                · {date(transaction.date)}
               </p>
               <svg className="detail-ink" viewBox="0 0 400 2" preserveAspectRatio="none" aria-hidden="true">
                 <RgbStroke period={400} tips={[[0, 1, 18], [400, 1, 46]]}>
@@ -332,6 +338,7 @@ function EditorDialog(props: ManageProps & { editor: Editor }) {
               {(attr) => (
                 <select
                   {...attr}
+                  className={replacementId ? 'verbatim' : undefined}
                   value={replacementId}
                   onChange={(event) => {
                     setReplacementId(event.target.value)
@@ -341,7 +348,7 @@ function EditorDialog(props: ManageProps & { editor: Editor }) {
                 >
                   <option value="">Se não houver vínculos</option>
                   {replacements.map((item) => (
-                    <option key={item.id} value={item.id}>
+                    <option key={item.id} value={item.id} className="verbatim">
                       {item.name}
                     </option>
                   ))}

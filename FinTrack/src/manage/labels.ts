@@ -46,8 +46,8 @@ export const iconLabels: Record<string, string> = {
 }
 
 export const colors: Record<string, string> = {
-  '#B69BFF': 'Lilás',
-  '#B9B8CC': 'Cinza lavanda',
+  '#FFFFFF': 'Branco',
+  '#BDBDBD': 'Cinza',
   '#8154CB': 'Roxo',
   '#FF5599': 'Rosa',
   '#CB6350': 'Coral',

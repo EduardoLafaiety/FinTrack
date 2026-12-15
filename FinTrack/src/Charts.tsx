@@ -203,9 +203,9 @@ export function Spending({ summary, manage }: ChartProps) {
               })
             }
           >
-            <span>
+            <span className="verbatim">
               {category?.name}
-              {category?.archived && ' (arquivada)'}
+              {category?.archived && ' (Arquivada)'}
             </span>
             <span className="meter">
               <i style={{ width: ratio * 100 + '%', backgroundColor: category?.color }} />

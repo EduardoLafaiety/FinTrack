@@ -27,7 +27,7 @@ html[data-motion='off'] .animate-bill {
   outline-offset: -3px;
 }
 .band-object .contours {
-  color: #cfbcff5c;
+  color: color-mix(in srgb, var(--primary) 36%, transparent);
   inset: -18% -32%;
   width: 164%;
   height: 110%;
@@ -187,7 +187,7 @@ html[data-motion='off'] .animate-bill {
 .plot-point[data-active='true'] i {
   box-shadow:
     0 0 0 2px var(--dark),
-    0 0 0 4px #b69bff40,
+    0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent),
     0 0 12px var(--primary);
   scale: 1.24;
   transform-origin: top left;
@@ -432,7 +432,7 @@ html[data-motion='off'] .animate-bill {
 }
 .entry-head {
   border-top: 1px solid var(--muted);
-  color: #d4d3e1;
+  color: #d8d8d8;
 }
 .entry-row {
   position: relative;
@@ -452,7 +452,7 @@ html[data-motion='off'] .animate-bill {
   font-weight: 690;
 }
 .entry-cat {
-  color: #ecebf5;
+  color: #ededed;
 }
 .entry-row > svg {
   justify-self: end;
@@ -465,7 +465,7 @@ html[data-motion='off'] .animate-bill {
   inset: 0 -0.6vw 0 -1.1vw;
   border-radius: 4px;
   border-left: 4px solid var(--primary);
-  background: #b69bff21;
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
   pointer-events: none;
 }
 .entry-row:focus-visible {
@@ -481,7 +481,7 @@ html[data-motion='off'] .animate-bill {
   color: var(--primary);
 }
 .entry-row.transfer :is(.entry-cat, .amount) {
-  color: #c9c8dd;
+  color: #ccc;
 }
 .entries.recent {
   margin-top: 1vw;
@@ -564,7 +564,7 @@ td:last-child {
   background: var(--meter-track);
 }
 .bar-data.expense i {
-  background: var(--paper);
+  background: var(--muted);
 }
 .bar-data:hover {
   color: var(--primary);

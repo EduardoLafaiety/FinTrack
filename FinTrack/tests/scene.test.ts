@@ -5,6 +5,37 @@ import { cardDepth, cardH, cardW } from '../src/scene/engraving'
 import { padding, Rig } from '../src/scene/layout'
 import { bend, halfHeight } from '../src/scene/paper'
 
+test('a moeda de R$ 1 fica visível no painel, no acesso e no extrato em repouso e durante o giro', () => {
+  const rig = new Rig()
+  for (const [width, height, macro] of [
+    [418, 307, 0], [215, 158, 0], [570, 432, 0], [756, 196, 1], [172, 81, 1],
+  ]) {
+    const frame = { x: 0, y: 0, width, height, hero: 0, macro, trail: 0, scroll: 0 }
+    // O extrato recorta a margem extra do canvas. Nas demais telas ela é visível.
+    const crop = macro ? padding : 1
+    const minRadius = 0.05 * (1000 * height / width)
+    for (const [px, py] of [[0, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16
+        const pose = JSON.stringify({ width, height, px, py, t })
+        rig.setFrame(frame, px, py, {
+          drift: -py, pulse: 4 * t * (1 - t), spin: t * (2 - t) * Math.PI * 2, glint: -1,
+        })
+        assert.ok(rig.real.visible, pose)
+        assert.ok(rig.real.scale.x > minRadius && rig.real.scale.y > minRadius, pose)
+        for (const z of [0, -0.151]) {
+          for (let j = 0; j < 32; j++) {
+            const angle = j * Math.PI / 16
+            const pt = new Vector3(Math.cos(angle), Math.sin(angle), z)
+              .applyMatrix4(rig.real.matrixWorld).project(rig.camera)
+            assert.ok(Math.max(Math.abs(pt.x), Math.abs(pt.y)) * crop < 1 && Math.abs(pt.z) < 1, pose)
+          }
+        }
+      }
+    }
+  }
+})
+
 test('as bordas da cédula ficam visíveis durante o gesto na capa, no painel e no extrato', () => {
   const rig = new Rig()
   for (const [width, height, hero, macro] of [

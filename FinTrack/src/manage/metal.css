@@ -22,24 +22,24 @@
   width: 66%;
   aspect-ratio: 1.6;
   overflow: hidden;
-  border: 0.25cqi solid #dddacc;
+  border: 0.25cqi solid #e1e1e1;
   border-radius: 3.7cqi;
   box-shadow:
-    0 0.55cqi #5d5749,
-    0 0.78cqi #beb289,
-    0 3cqi 6cqi #05090799;
+    0 0.55cqi #595959,
+    0 0.78cqi #bcbcbc,
+    0 3cqi 6cqi #0009;
   background:
     linear-gradient(
       105deg,
       #fff3,
       transparent 22%,
-      #d9d6c422 33%,
+      #ddd2 33%,
       transparent 52%,
-      #f6ebe04a 68%,
+      #f2f2f24a 68%,
       transparent 82%
     ),
     repeating-linear-gradient(-7deg, #fff0 0 1px, #ffffff10 1px 2px, #0002 2px 3px),
-    linear-gradient(145deg, #303039 24%, #14141b 55%, #3c3a46 97%);
+    linear-gradient(145deg, #343434 24%, var(--dark) 55%, #474747 97%);
   transform: rotateX(14deg) rotateY(9deg) rotateZ(-6deg);
 }
 
@@ -80,7 +80,7 @@ body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spe
 
 .fan-card .brand {
   --logo-shine: 27%;
-  filter: drop-shadow(0 1px 2px #0b091a);
+  filter: drop-shadow(0 1px 2px #000);
   font-size: 5.5cqi;
   line-height: 1;
   font-weight: 850;
@@ -98,9 +98,9 @@ body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spe
 }
 
 .fan-card strong {
-  color: #fbf8ef;
+  color: var(--paper);
   z-index: 1;
-  text-shadow: 0 1px 2px #090a07, 0 0 4px #090a07;
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
   text-overflow: ellipsis;
   overflow: hidden;
   max-width: 54%;
@@ -129,31 +129,31 @@ body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spe
   transform: translate(-5%, 3%);
   box-shadow:
     0 3cqi 3cqi #0009,
-    0 7cqi 12cqi #080904;
+    0 7cqi 12cqi #000;
   background:
-    repeating-conic-gradient(#231f1888 0deg 1deg, transparent 1deg 2.75deg),
-    conic-gradient(#878276, #ccc9bf 27%, #534f41 51%, #fffcf1 72%, #494337 88%, #878276);
+    repeating-conic-gradient(#2228 0deg 1deg, transparent 1deg 2.75deg),
+    conic-gradient(#828282, #ccc 27%, #505050 51%, #fcfcfc 72%, #454545 88%, #828282);
 }
 
 .mint-face {
   display: grid;
   place-items: center;
-  border: 0.6cqi solid #ede8db;
+  border: 0.6cqi solid #e8e8e8;
   box-shadow:
-    0 0.75cqi #4f4c44,
-    inset 0 0 0 1cqi #514e45,
+    0 0.75cqi #4d4d4d,
+    inset 0 0 0 1cqi #505050,
     inset 0 0 0 1.25cqi #fff6;
   background:
     repeating-radial-gradient(#0001 0 1px, #fff1 1px 2px, transparent 2px 3px),
     conic-gradient(
       from 40deg,
-      #544f44,
-      #d3d1c5 17%,
-      #555249 34%,
-      #eee8de 53%,
-      #62594c 76%,
-      #e4e0cc 84%,
-      #544f44
+      #505050,
+      #d2d2d2 17%,
+      #525252 34%,
+      #e8e8e8 53%,
+      #595959 76%,
+      #e0e0e0 84%,
+      #505050
     );
 }
 
@@ -162,7 +162,7 @@ body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spe
   position: absolute;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 1px 1px #1b112c);
+  filter: drop-shadow(0 1px 1px #191919);
 }
 .mint-engraving {
   transform: rotate(-24deg);
@@ -172,15 +172,15 @@ body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spe
   width: 39%;
   height: 39%;
   transform: rotateZ(-10deg);
-  filter: drop-shadow(0 -0.65cqi 0.1cqi #fdfaf0) drop-shadow(-0.7cqi 0.95cqi #373428)
-    drop-shadow(-0.55cqi 0.85cqi #171713) drop-shadow(0 1.5cqi 1cqi #201c10aa);
+  filter: drop-shadow(0 -0.65cqi 0.1cqi #fafafa) drop-shadow(-0.7cqi 0.95cqi #333)
+    drop-shadow(-0.55cqi 0.85cqi #171717) drop-shadow(0 1.5cqi 1cqi #1c1c1caa);
 }
 
 .metal-dial {
   width: 100%;
   color: var(--primary);
   transform: perspective(420px) rotateX(22deg) rotateY(-12deg);
-  filter: drop-shadow(0 10px 7px #08090480);
+  filter: drop-shadow(0 10px 7px #0008);
 }
 .metal-dial[data-over='true'] {
   color: var(--red);
@@ -248,7 +248,7 @@ body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spe
   content: '';
   position: absolute;
   inset: 0 -35%;
-  background: linear-gradient(115deg, transparent 35%, #fffce54a 47%, #fff9dc91 50%, transparent 61%);
+  background: linear-gradient(115deg, transparent 35%, #ededed4a 47%, #ffffff91 50%, transparent 61%);
   transform: translateX(calc(var(--metal-x) * 38% - var(--metal-y) * 8%));
   transition: transform 390ms var(--ease);
   animation: catch-light 860ms var(--ease) backwards;

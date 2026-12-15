@@ -34,12 +34,12 @@
 .manage-list .btn {
   border: 1px solid var(--primary);
   color: var(--primary);
-  background: transparent;
+  background: var(--dark);
   white-space: nowrap;
 }
 .manage-list .btn:is(:hover, :focus-visible) {
-  color: var(--dark);
-  background: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  background: var(--soft);
 }
 .manage-list .icon-btn {
   min-width: 44px;
@@ -64,7 +64,6 @@
 }
 .manage-label {
   font-family: var(--mono);
-  text-transform: uppercase;
   letter-spacing: 0.105em;
   font-size: clamp(0.75rem, 1.65cqi, 1.18rem);
 }
@@ -138,7 +137,7 @@
 }
 .manage-list li[data-selected='true'] {
   box-shadow: inset 3px 0 var(--primary);
-  background: linear-gradient(100deg, #b69bff12, transparent 85%);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--primary) 7%, transparent), transparent 85%);
 }
 .catalog-select {
   width: 100%;
@@ -274,7 +273,7 @@
 .budget-track {
   position: relative;
   height: clamp(12px, 1.42cqi, 18px);
-  background: linear-gradient(#343445, var(--meter-track));
+  background: linear-gradient(#303030, var(--meter-track));
   border-radius: 30px 0 0 30px;
 }
 .budget-track::after {
@@ -294,10 +293,10 @@
   border-radius: inherit;
   background:
     repeating-linear-gradient(91deg, transparent 0 1px, #0001 1px 2px, #fff2 2px 3px),
-    linear-gradient(100deg, #a284f8, var(--primary) 23%, #e4daff 44%, var(--primary) 62%, #ac8dfd);
+    linear-gradient(100deg, #bcbcbc, #e2e2e2 23%, var(--primary) 44%, #dedede 62%, #bcbcbc);
   box-shadow:
-    inset 0 1px #f8f5ff73,
-    inset 0 -2px #201b3644;
+    inset 0 1px #ffffff73,
+    inset 0 -2px #0004;
 }
 .budget-line[data-over='true'] .budget-track span {
   background:
@@ -389,7 +388,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(108deg, transparent 33%, #fbfafff0 49%, transparent 65%);
+  background: linear-gradient(108deg, transparent 33%, #fffffff0 49%, transparent 65%);
   transform: translateX(-85%);
   animation: budget-glint 660ms 330ms ease-out;
 }

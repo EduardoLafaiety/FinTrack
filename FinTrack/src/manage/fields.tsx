@@ -119,14 +119,19 @@ export function ItemField({
   return (
     <Field {...props}>
       {(attr) => (
-        <select {...attr} defaultValue={selected ?? (items.length === 1 ? items[0].id : '')} required>
+        <select
+          {...attr}
+          className="verbatim"
+          defaultValue={selected ?? (items.length === 1 ? items[0].id : '')}
+          required
+        >
           <option value="" disabled>
             Selecione
           </option>
           {items.map((item) => (
-            <option key={item.id} value={item.id}>
+            <option key={item.id} value={item.id} className="verbatim">
               {item.name}
-              {item.archived && ' (arquivada)'}
+              {item.archived && ' (Arquivada)'}
             </option>
           ))}
         </select>

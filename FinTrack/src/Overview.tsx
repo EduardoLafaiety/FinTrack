@@ -55,7 +55,7 @@ export function Overview({ summary, manage, toggle }: Props & { toggle: () => vo
                 data-focus-key={'budget-' + b.id}
                 onClick={() => inspect({ categoryId: b.categoryId, type: 'EXPENSE' })}
               >
-                <span>{manage.categories.find((c) => c.id === b.categoryId)?.name}</span>
+                <span className="verbatim">{manage.categories.find((c) => c.id === b.categoryId)?.name}</span>
                 <span className="meter">
                   <i style={{ width: Math.min(1, ratio) * 100 + '%' }} />
                 </span>
@@ -98,7 +98,7 @@ export function Overview({ summary, manage, toggle }: Props & { toggle: () => vo
           {upcoming.length ? (
             upcoming.slice(0, 3).map((item) => (
               <a key={item.id} className="upcoming" href={appUrl('recorrencias', month)}>
-                <span>
+                <span className="verbatim">
                   {item.description}
                   <small>{date(item.nextDate)}</small>
                 </span>
@@ -122,14 +122,15 @@ export function Reports({ summary, manage }: Props) {
         <label className="field">
           Conta
           <select
+            className="verbatim"
             value={accountId || ''}
             onChange={(e) => go(appUrl('relatorios', manage.month, { accountId: e.target.value }))}
           >
-            <option value="">Todas as contas</option>
+            <option value="">Todas As Contas</option>
             {manage.accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
-                {a.archived ? ' (arquivada)' : ''}
+                {a.archived ? ' (Arquivada)' : ''}
               </option>
             ))}
           </select>

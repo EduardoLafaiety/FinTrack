@@ -65,6 +65,7 @@ export class Rig {
   card = new Object3D()
   bill = new Object3D()
   real = new Object3D()
+  coinShadow = { left: 0, top: 0, width: 0 }
   shine = 0
   sweep = -1
   private corner = new Vector3()
@@ -161,16 +162,22 @@ export class Rig {
       'ZXY',
     )
     this.bill.updateMatrixWorld()
-    this.real.visible = hero > 0.01
-    // Nas telas estreitas, deixe espaço para o sublinhado do título.
+    // No painel, deixe a moeda à esquerda da marca. No extrato, aproveite
+    // a área livre acima da quina do cartão sem passar da faixa recortada.
     const narrow = clamp((560 - frame.width) / 130)
-    place(
-      this.real,
-      240 - pointerX * 20 + trail * 90,
-      0.134 + 0.035 * narrow - pointerY * 0.015 + drift * 0.011 + pulse * 0.032,
-      460,
-      Math.min(234 - 10 * narrow, height * 0.3) * hero,
+    const coinX = lerp(154, 240, hero) - pointerX * 20 + trail * 90
+    const coinY =
+      lerp(lerp(0.174, 0.134 + 0.035 * narrow, hero), 0.30, macro) -
+      pointerY * 0.015 + drift * 0.011 + pulse * lerp(-0.012, 0.032, hero)
+    const diameter = lerp(
+      lerp(Math.min(204, height * 0.27), Math.min(234 - 10 * narrow, height * 0.3), hero),
+      Math.min(180, height * 0.43),
+      macro,
     )
+    place(this.real, coinX, coinY, 460, diameter)
+    this.coinShadow.left = (coinX - diameter * 0.55) / 10
+    this.coinShadow.top = (coinY + diameter * 0.34 / height) * 100
+    this.coinShadow.width = diameter * 0.11
     const bank = -0.44 - pointerX * 0.104
     this.real.lookAt(camera.position)
     this.real.rotateZ(bank)

@@ -34,7 +34,7 @@ function BudgetLine({ item, category, manage }: { item: Budget; category: Catego
     <li className="budget-line" data-over={remaining < 0}>
       <div className="budget-detail">
         <h3>
-          {category.name}
+          <span className="verbatim">{category.name}</span>
           {category.archived && ' (arquivada)'}
         </h3>
         <p>
@@ -157,8 +157,8 @@ function RecurringLine({ item, props, next }: { item: Recurrence; props: ManageP
       <div className="recurring-description">
         {category && <CategoryIcon category={category} />}
         <div>
-          <h3>{item.description}</h3>
-          <p>
+          <h3 className="verbatim">{item.description}</h3>
+          <p className="verbatim">
             {category?.name} · {account?.name}
           </p>
           {inactive && <p>Use uma conta e uma categoria ativas para retomar.</p>}
@@ -229,7 +229,7 @@ export function Recurrences(props: ManageProps) {
               <Ink />
             </time>
             <p>
-              {first.description} · {visibleAmount(first.amount, props.hidden)}
+              <span className="verbatim">{first.description}</span> · {visibleAmount(first.amount, props.hidden)}
             </p>
           </div>
           <div className="due-count">

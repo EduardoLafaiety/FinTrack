@@ -1,10 +1,17 @@
 .landing {
   --scroll: 0;
   --ink: var(--cover-ink);
-  --focus: var(--violet);
+  --focus: var(--cover-ink);
   color: var(--ink);
   background: var(--paper);
   overflow: clip;
+}
+/* Os títulos ilustrados e as frases da arte mantêm a composição tipográfica. */
+.cover-type h1,
+.landing .intro-section h2,
+.access-art p,
+.menu-preview p {
+  text-transform: none;
 }
 .opening {
   position: relative;
@@ -17,7 +24,7 @@
   height: min(38%, 23vw);
   bottom: -2px;
   pointer-events: none;
-  color: #d9ccff2e;
+  color: color-mix(in srgb, var(--primary) 12%, transparent);
   transform-origin: bottom;
   transform: scaleY(.55);
 }
@@ -72,6 +79,9 @@
   gap: 0.5cqw;
   font-weight: 550;
   padding: 0 0.25cqw;
+}
+.public-header .btn.primary {
+  border-color: var(--cover-ink);
 }
 .public-header .signin svg {
   width: 1.08em;
@@ -149,7 +159,7 @@
 }
 .btn.demo {
   background: var(--cover-ink);
-  color: var(--paper);
+  color: var(--primary);
   border: 0;
   border-radius: 3px;
   font-size: 1.95cqw;
@@ -161,8 +171,10 @@
   height: 1em;
   width: 1em;
 }
-.landing .demo:hover {
-  background: #37334e;
+.landing .demo:hover,
+.public-header .btn.primary:hover {
+  background: var(--soft);
+  border-color: var(--soft);
 }
 .landing .demo-entry .error {
   color: #861b09;
@@ -200,7 +212,7 @@
   filter: brightness(.82) saturate(1.15);
 }
 .opening-art .contours {
-  color: #5e58772b;
+  color: color-mix(in srgb, var(--line) 17%, transparent);
   width: 160%;
   height: 126%;
   left: -18%;
@@ -228,6 +240,7 @@
 .questions,
 .landing footer,
 .public-menu {
+  --ink: var(--paper);
   --focus: var(--primary);
   background: var(--surface);
   color: var(--paper);
@@ -236,7 +249,7 @@
   overflow: hidden;
 }
 .features > .contours {
-  color: #bcbcd045;
+  color: color-mix(in srgb, var(--muted) 27%, transparent);
   mask-image: linear-gradient(transparent, #000 14%),
     linear-gradient(164deg, transparent, #000 20%, transparent 71%);
   mask-composite: intersect;
@@ -322,10 +335,10 @@
   margin: 0.36em 0;
 }
 .preview-result .meter {
-  background: #d8d5e5;
+  background: color-mix(in srgb, var(--muted) 48%, var(--paper));
 }
 .preview-result .meter i {
-  background: var(--violet);
+  background: var(--cover-ink);
 }
 .preview:has(.demo[aria-pressed='true']) .meter i {
   background: #b84e21;
@@ -372,7 +385,6 @@
   overflow-x: clip;
   border: 0;
   padding: 2.5vw 4vw 4vw;
-  --ink: var(--paper);
   border-radius: 0;
 }
 .public-menu[open] {
@@ -382,13 +394,12 @@
 }
 .public-menu .square {
   width: clamp(44px, 4vw, 80px);
-  background: var(--primary);
-  color: var(--dark);
-  border: 0;
+  background: var(--dark);
+  color: var(--primary);
+  border: 1px solid currentColor;
 }
 .public-menu .square:hover {
-  color: var(--surface);
-  background: var(--paper);
+  background: var(--soft);
 }
 .menu-body {
   display: grid;
@@ -405,10 +416,13 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
-  padding: 0.2em 0;
+  padding: 0.2em 0.24em;
 }
 .menu-body a[data-preview='true'] {
+  background: var(--dark);
   color: var(--primary);
+  border-bottom-color: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 .menu-window {
   display: grid;
@@ -440,7 +454,7 @@
   inset: -10% 0 auto -12%;
   width: 112%;
   height: 115%;
-  color: #f7f6fb42;
+  color: color-mix(in srgb, var(--paper) 26%, transparent);
 }
 .menu-preview .preview-sketch {
   display: block;
@@ -731,7 +745,7 @@
   position: absolute;
   pointer-events: none;
   inset: 0 -1% 1%;
-  background: var(--primary);
+  background: var(--cover-ink);
   transform-origin: right;
   animation: ft-curtain 0.57s var(--ease) var(--delay, 0ms) both;
 }
@@ -823,7 +837,7 @@
   animation: ft-budget 0.45s var(--ease);
 }
 @keyframes ft-budget {
-  from { color: var(--violet); translate: 0 0.12em; }
+  from { color: var(--cover-ink); translate: 0 0.12em; }
 }
 .landing[data-motion='on'] :is(.preview .link, .questions summary, .signin) svg,
 :root[data-motion='on'] .access-body .btn svg {
@@ -841,6 +855,7 @@
 }
 .landing[data-motion='on'] .questions summary:hover {
   color: var(--primary);
+  background: var(--soft);
 }
 
 /* A assinatura repousa assim que o formulário se abre. */

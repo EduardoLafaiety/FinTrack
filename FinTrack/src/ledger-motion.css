@@ -25,8 +25,8 @@
 .entries .entry-row:is(:hover, :focus-visible, :active)::before {
   opacity: 1;
   background:
-    radial-gradient(ellipse 185px 160% at var(--row-light, 50%) 65%, #c8b2ff24, transparent),
-    linear-gradient(105deg, #b69bff1f, #b69bff0b 80%, #b69bff1a);
+    radial-gradient(ellipse 185px 160% at var(--row-light, 50%) 65%, #ffffff1c, transparent),
+    linear-gradient(105deg, #ffffff17, #ffffff08 80%, #ffffff14);
 }
 .entries .amount {
   position: relative;
@@ -58,7 +58,7 @@
 .plot-guide {
   position: absolute;
   inset-block: 0;
-  border-left: 1px dashed #cbb8ffa1;
+  border-left: 1px dashed color-mix(in srgb, var(--primary) 70%, transparent);
   pointer-events: none;
 }
 .balance-plot .plot-callout span {
@@ -76,7 +76,7 @@
   opacity: 0;
 }
 .balance-plot .plot-grid path {
-  stroke: #9692ad80;
+  stroke: color-mix(in srgb, var(--muted) 44%, transparent);
 }
 .balance-plot .plot-label[data-highlighted='true']::before {
   border-color: currentColor;
@@ -152,7 +152,7 @@
   animation-delay: 125ms;
 }
 .workspace[data-motion='on'] .balance-line {
-  filter: drop-shadow(0 2px 4px #b69bff45);
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--primary) 27%, transparent));
 }
 .workspace[data-motion='on'] .plot-wash {
   animation: ledger-sweep 560ms var(--ease);

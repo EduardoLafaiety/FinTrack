@@ -129,7 +129,7 @@ test('celular: confirmar uma recorrência, revisar o orçamento e preservar o ex
         '-R$ 70,60',
       )
       await button('Ver extrato de Corrente').tap()
-      await expect(page.getByText('Extrato · Corrente (arquivada)')).toBeVisible()
+      await expect(page.getByText('Extrato · Corrente (Arquivada)')).toBeVisible()
       await expect(page.getByText('1 registro', { exact: true })).toBeVisible()
       await expect(page.getByRole('button', { name: /Ônibus/ })).toContainText('R$ 55,60')
       await open('Nova movimentação')

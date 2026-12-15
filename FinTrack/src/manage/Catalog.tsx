@@ -100,7 +100,7 @@ export function Accounts({ accounts, open, openHistory, selectedAccount, hidden 
                 aria-pressed={selected?.id === item.id}
                 onClick={() => select(item.id)}
               >
-                <strong>{item.name}</strong>
+                <strong className="verbatim">{item.name}</strong>
                 <small>
                   {accountTypes[item.type]}
                   {item.archived && ' · Arquivada'}
@@ -151,7 +151,7 @@ export function Categories({ categories, open, inspect, month }: ManageProps) {
           aria-pressed={selected?.id === item.id}
         >
           <CategoryIcon category={item} />
-          <strong>{item.name}</strong>
+          <strong className="verbatim">{item.name}</strong>
         </button>
         <button
           type="button"
@@ -209,7 +209,7 @@ export function Categories({ categories, open, inspect, month }: ManageProps) {
                 (selected.archived ? ' · Arquivada' : '')
               : 'Organize seus gastos'}
           </div>
-          <strong className="manage-total">
+          <strong className="manage-total verbatim">
             {selected?.name ?? 'Categorias'}
             <Ink key={selected?.id} />
           </strong>

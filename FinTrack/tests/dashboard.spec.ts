@@ -80,7 +80,7 @@ test('trocas rápidas mantêm a última rota e os pontos do gráfico abrem a dat
 })
 
 test('movimento do cartão, navegação por data e preferência de animações', async ({ demo: page }) => {
-  const spin = page.getByRole('button', { name: 'Movimentar a nota e iluminar o cartão' })
+  const spin = page.getByRole('button', { name: 'Girar a moeda, movimentar a nota e iluminar o cartão' })
   await expect(spin).toBeVisible()
   await spin.press('Enter')
   const recent = page.locator('.latest .entry-row').filter({ hasText: 'Projeto freelance' })
