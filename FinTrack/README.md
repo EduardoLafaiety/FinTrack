@@ -57,7 +57,7 @@ Para executar só a API, use `uv run --locked python -m server`. O frontend Reac
 - Pelo teclado, use Tab até o botão “Girar a moeda e iluminar o cartão” na capa ou “Girar a moeda, movimentar a nota e iluminar o cartão” no painel e em **Movimentações**. Pressione Enter para ativar o efeito.
 - Abra a demo, passe por uma movimentação recente e observe o dia destacado no gráfico. Use as setas nos pontos da curva. Clique em **Ver todas** e volte pelo navegador para rever a transição em sentido inverso.
 - Em Contas, Categorias, Orçamentos e Recorrências, as peças e os mostradores também acompanham o cursor em toda a janela.
-- A [demonstração no GitHub Pages](https://eduardolafaiety.github.io/FinTrack/) e a aplicação completa acompanham a preferência de movimento reduzido do sistema desde a abertura. Com a pausa ativa, a arte e o ícone da aba mantêm as cores estáticas. Para pausar ou retomar as animações, use o menu da capa ou **Meu Perfil → Reduzir Movimento**. O FinTrack lembra sua escolha neste navegador.
+- A [demonstração no GitHub Pages](https://eduardolafaiety.github.io/FinTrack/) e a aplicação completa respeitam a preferência de movimento reduzido do sistema. Se a cena estiver parada, selecione **Ativar 3D** no cartão da capa, do painel ou do extrato. Para pausar as animações, use o menu da capa ou **Meu Perfil → Reduzir Movimento**. O navegador lembra a escolha em cada site.
 
 ### Dados de exemplo
 

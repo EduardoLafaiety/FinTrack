@@ -1,4 +1,6 @@
-import { Eye, EyeOff } from 'lucide-react'
+import { useContext, type ComponentProps } from 'react'
+import { Eye, EyeOff, Play } from 'lucide-react'
+import { ResumeMotion } from './motion'
 import { RgbStroke } from './scene/RgbStroke'
 import { money } from './ui'
 
@@ -36,12 +38,32 @@ export function Saldo({ amount, hidden, toggle }: { amount: number; hidden: bool
     </div>
   )
 }
+export function StudioButton({ children, ...props }: ComponentProps<'button'>) {
+  const resume = useContext(ResumeMotion)
+  return (
+    <button
+      type="button"
+      {...props}
+      aria-label={resume ? 'Ativar 3D' : props['aria-label']}
+      aria-description={resume ? 'Retoma as animações do FinTrack neste navegador.' : undefined}
+      onClick={resume}
+    >
+      {children}
+      {resume && (
+        <span className="studio-start">
+          <Play size={15} fill="currentColor" aria-hidden="true" /> Ativar 3D
+        </span>
+      )}
+    </button>
+  )
+}
+
 export function BandArt({ compact = false }: { compact?: boolean }) {
   return (
     <>
       <div className="band-object" data-studio="">
         <Contours />
-        <button type="button" className="animate-bill" aria-label="Girar a moeda, movimentar a nota e iluminar o cartão" />
+        <StudioButton className="animate-bill" aria-label="Girar a moeda, movimentar a nota e iluminar o cartão" />
       </div>
       <svg
         className="ink-stroke band-stroke"

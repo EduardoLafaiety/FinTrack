@@ -466,6 +466,30 @@ select[aria-invalid='true'] {
   border-radius: inherit;
   transform-origin: left;
 }
+.studio-start {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 52%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  width: max-content;
+  min-height: 44px;
+  padding: .65em 1.1em;
+  background: var(--dark);
+  color: var(--paper);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: clamp(.875rem, 1.15vw, 1.15rem);
+  font-weight: 700;
+  box-shadow: 0 3px 14px #0004;
+}
+button:is(:hover, :focus-visible) > .studio-start {
+  background: var(--paper);
+  color: var(--dark);
+}
 .contours,
 .ink-stroke {
   position: absolute;

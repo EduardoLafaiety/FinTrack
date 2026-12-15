@@ -14,7 +14,7 @@ import { Workspace } from './Workspace'
 import { Loading, Retry } from './ui'
 import { useResource } from './useResource'
 import { currentPathname, go, routeHref, useRoute } from './navigation'
-import { useSettings } from './motion'
+import { ResumeMotion, useSettings } from './motion'
 import { animateFavicon } from './scene/brand'
 import { setSpectrumMotion } from './scene/spectrum'
 
@@ -85,7 +85,7 @@ function App() {
             ? 'history'
             : 'none'
   return (
-    <>
+    <ResumeMotion value={motion ? undefined : () => settings.setMotion(true)}>
       <Suspense fallback={null}>
         <Studio mode={mode} motion={motion} explore={landing && explore} />
       </Suspense>
@@ -106,7 +106,7 @@ function App() {
       ) : (
         <Loading />
       )}
-    </>
+    </ResumeMotion>
   )
 }
 

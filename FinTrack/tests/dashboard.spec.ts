@@ -100,6 +100,9 @@ test('movimento do cartão, navegação por data e preferência de animações',
   await expect(spin).toBeHidden()
   await expect(row).toHaveCSS('animation-name', 'none')
   await expect(page.getByTestId('balance')).toHaveText('R$ 8.420,00')
+  await page.getByRole('button', { name: 'Ativar 3D' }).click()
+  await expect(spin).toBeVisible()
+  await expect(page.locator('.workspace')).toHaveAttribute('data-motion', 'on')
 })
 
 async function disableWebGL(page: Page) {
@@ -112,7 +115,7 @@ async function disableWebGL(page: Page) {
   })
 }
 
-test('a capa e o painel dispensam botões de efeitos e preservam a preferência do menu', async ({ page }) => {
+test('a capa reativa o 3D sem WebGL e o painel preserva a preferência após recarregar', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await disableWebGL(page)
   await page.goto('/')
@@ -121,7 +124,7 @@ test('a capa e o painel dispensam botões de efeitos e preservam a preferência 
   const card = objects.first()
   const faces = objects.nth(1).locator('canvas')
   const bill = objects.last()
-  await expect(art).toBeDisabled()
+  await expect(art).toHaveAccessibleName('Ativar 3D')
   await expect(card).toHaveCSS('transform', /^matrix3d/)
   await expect(faces).toHaveCount(2)
   await expect(bill.locator('canvas')).toBeVisible()
@@ -130,13 +133,10 @@ test('a capa e o painel dispensam botões de efeitos e preservam a preferência 
     return front.toDataURL() !== back.toDataURL()
   })).toBe(true)
   const resting = await card.evaluate((el) => getComputedStyle(el).transform)
-  const controls = page.getByRole('button', { name: /efeitos 3D/i })
-  await expect(controls).toHaveCount(0)
-  await page.getByRole('button', { name: 'Abrir menu' }).click()
-  await page.getByRole('button', { name: 'Retomar Animações', exact: true }).click()
-  await page.getByRole('button', { name: 'Fechar menu' }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(art).toBeEnabled()
+  await expect(art.getByText('Ativar 3D')).toBeVisible()
+  await art.press('Enter')
+  await expect(art).toBeFocused()
+  await expect(art).toHaveAccessibleName('Girar a moeda e iluminar o cartão')
   await art.hover({ position: { x: 30, y: 50 } })
   await expect(card).not.toHaveCSS('transform', resting)
   const beforeClick = await bill.evaluate((el) => getComputedStyle(el).transform)
@@ -152,7 +152,7 @@ test('a capa e o painel dispensam botões de efeitos e preservam a preferência 
     await expect(fan).toHaveCSS('animation-name', 'open-fan')
     await page.reload()
     await expect(fan).toHaveCSS('animation-name', 'open-fan')
-    await expect(controls).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Ativar 3D' })).toHaveCount(0)
     await page.getByRole('link', { name: 'Meu perfil', exact: true }).click()
     await page.getByRole('checkbox', { name: 'Reduzir movimento' }).check()
     await page.getByRole('button', { name: 'Salvar preferências' }).click()

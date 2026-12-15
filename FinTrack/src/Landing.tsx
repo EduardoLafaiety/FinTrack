@@ -4,7 +4,7 @@ import type { User } from '../shared/types'
 import type { Settings } from './motion'
 import { Brand, money } from './ui'
 import { Demo } from './Access'
-import { Contours } from './Art'
+import { Contours, StudioButton } from './Art'
 import { RgbStroke } from './scene/RgbStroke'
 import { routeHref } from './navigation'
 import './landing.css'
@@ -316,12 +316,10 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
             <p>Organize suas finanças sem conectar seu banco.</p>
             <Demo done={done} />
           </div>
-          <button
-            type="button"
+          <StudioButton
             className="opening-art"
             data-studio=""
             data-explore={motion && explore}
-            disabled={!motion}
             aria-label="Girar a moeda e iluminar o cartão"
           >
             <Contours />
@@ -336,7 +334,7 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
                 <path pathLength="1" d="M89 160C98 111 307 54 331 80M183 187Q204 166 231 149" />
               </RgbStroke>
             </svg>
-          </button>
+          </StudioButton>
           <svg
             className="ink-stroke orbit-front"
             viewBox="0 0 1440 900"

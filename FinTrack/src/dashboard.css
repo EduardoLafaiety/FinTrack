@@ -20,7 +20,7 @@
   touch-action: pan-y pinch-zoom;
 }
 html[data-motion='off'] .animate-bill {
-  display: none;
+  z-index: 4;
 }
 .animate-bill:focus-visible {
   outline: 2px solid var(--focus);

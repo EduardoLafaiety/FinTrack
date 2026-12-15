@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { createContext, useState, useSyncExternalStore } from 'react'
 import type { User } from '../shared/types'
 
 export interface Preferences {
@@ -34,6 +34,8 @@ function readPrefs(key: string): Preferences {
 // A escolha de movimento vale desde a capa, antes de conhecermos o perfil.
 // A ausência da chave preserva as pausas salvas nas versões anteriores.
 const motionKey = 'fintrack.motion'
+export const ResumeMotion = createContext<(() => void) | undefined>(undefined)
+
 function readMotion() {
   try {
     const value = localStorage.getItem(motionKey)

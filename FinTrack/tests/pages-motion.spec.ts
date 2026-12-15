@@ -14,10 +14,10 @@ test('a demonstração do Pages segue o movimento do sistema e preserva a escolh
     await page.goto(demo.resolvedUrls!.local[0])
     const root = page.locator('html')
     const icon = page.locator('link[rel="icon"]')
-    const card = page.getByRole('button', { name: 'Girar a moeda e iluminar o cartão' })
+    const activate = page.getByRole('button', { name: 'Ativar 3D' })
     await expect(root).toHaveAttribute('data-motion', 'off')
     await expect(icon).toHaveAttribute('href', /brand\.svg$/)
-    await expect(card).toBeDisabled()
+    await expect(activate).toBeVisible()
     await expect(page.locator('.public-header .brand')).toHaveCSS('background-image', /linear-gradient/)
 
     await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -42,6 +42,10 @@ test('a demonstração do Pages segue o movimento do sistema e preserva a escolh
     await expect(page).toHaveURL(/#\/app/)
     await expect(page.locator('.workspace')).toHaveAttribute('data-motion', 'off')
     await expect(icon).toHaveAttribute('href', /brand\.svg$/)
+    await activate.click()
+    await expect(page.locator('.workspace')).toHaveAttribute('data-motion', 'on')
+    await expect(icon).toHaveAttribute('href', /^data:image\/png;/)
+    await expect(activate).toHaveCount(0)
   } finally {
     await demo.close()
   }

@@ -194,8 +194,13 @@
   transform: translate(calc(-21% * var(--scroll) * var(--scroll)), calc(31% * var(--scroll)))
     scale(calc(1 - 0.58 * var(--scroll)));
 }
-.landing .opening-art:disabled {
-  opacity: 1;
+/* O controle de reprodução fica acima do canvas e a órbita atrás da moeda. */
+.landing[data-motion='off'] .opening-art {
+  z-index: auto;
+  transform: none;
+}
+.opening-art .orbit-back {
+  z-index: 1;
 }
 .landing .opening-art:focus-visible {
   outline-color: var(--focus);
@@ -603,10 +608,10 @@
   .opening-art {
     width: min(96%, clamp(325px, 51svh, 514px));
     height: min(40%, 79vw);
-    left: 50%;
+    inset-inline: 0;
+    margin-inline: auto;
     top: 38%;
     transform: none;
-    translate: -50% 0;
   }
   .orbit-front {
     display: none;
@@ -710,7 +715,8 @@
     bottom: 17%;
   }
   .opening-art {
-    left: 70%;
+    left: 43%;
+    right: auto;
     top: 20%;
     width: 54%;
     height: 61%;
