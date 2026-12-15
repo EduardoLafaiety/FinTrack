@@ -14,11 +14,11 @@ Clique em **Explorar demo** para abrir o perfil fictício de Ana Lima. Passe o p
 
 Use apenas informações fictícias. Nesta edição, os lançamentos ficam na sessão da aba do navegador. O site público não pede senha. Cadastro, autenticação e persistência em PostgreSQL estão disponíveis ao executar a aplicação completa.
 
-O [workflow de publicação](.github/workflows/pages.yml) gera a demonstração a cada envio à branch `main`. Para validar a versão estática localmente, execute `npm ci`, `npm run build:pages` e `npx vite preview --mode pages`. Apenas `dist/pages` é publicado. Os links usam `#/app` para funcionar também quando alguém recarrega uma página interna.
+O [workflow de publicação](../.github/workflows/pages.yml) gera a demonstração a cada envio à branch `main`. Para validar a versão estática localmente, execute `npm ci`, `npm run build:pages` e `npx vite preview --mode pages` dentro de `FinTrack/`. Apenas `FinTrack/dist/pages` é publicado. Os links usam `#/app` para funcionar também quando alguém recarrega uma página interna.
 
 ## Iniciar a demonstração
 
-Use **Node.js 24 com npm** e **Docker com Compose v2**. Execute na pasta de `package.json`. A primeira linha cria o arquivo local sem sobrescrever um existente. Pule essa linha se já tiver um `.env`.
+Use **Node.js 24 com npm** e **Docker com Compose v2**. Na raiz do repositório, execute `cd FinTrack` para entrar na pasta que contém `package.json`. Execute os comandos deste guia nessa pasta. A primeira linha abaixo cria o arquivo local sem sobrescrever um existente. Pule essa linha se já tiver um `.env`.
 
 ```sh
 node -e "require('node:fs').copyFileSync('.env.example','.env',1)"
@@ -180,14 +180,14 @@ npm run test:e2e
 - [Testes de domínio](tests/domain.test.ts) e [valores monetários](tests/money.test.ts) cobrem centavos, saldo negativo, transferências, meses curtos e ano bissexto.
 - [Integração com PostgreSQL](tests/api.test.ts) exercita sessões, isolamento, alterações de orçamento, concorrência, arquivamento e exportação de múltiplas páginas.
 - Os [cenários de Ana](tests/ana.spec.ts) verificam transferência, orçamento, recorrência e exportação em espaços independentes. O Playwright também cobre [a apresentação](tests/landing.spec.ts), [URLs, foco, navegação rápida e falha de WebGL](tests/dashboard.spec.ts), [páginas financeiras](tests/pages.spec.ts), [cadastro e persistência](tests/acceptance.spec.ts), [relatórios, perfil e CSV](tests/exploration.spec.ts) e [edição por toque](tests/management.spec.ts). O Playwright inicia a aplicação ou reutiliza o servidor local. Para usar um Chrome instalado, defina `PLAYWRIGHT_CHANNEL=chrome` em vez de instalar o Chromium.
-- O [GitHub Actions](.github/workflows/ci.yml) cria um PostgreSQL 17 em cada push e pull request, instala pelo lockfile, aplica a migração, carrega a demonstração e executa as verificações. A suíte roda com o processo em `Pacific/Auckland` para detectar dependências acidentais do fuso local.
+- O [GitHub Actions](../.github/workflows/ci.yml) cria um PostgreSQL 17 em cada push e pull request, instala pelo lockfile, aplica a migração, carrega a demonstração e executa as verificações. A suíte roda com o processo em `Pacific/Auckland` para detectar dependências acidentais do fuso local.
 
 ## Produção
 
 1. Provisione um banco PostgreSQL vazio e um usuário dedicado. Configure as variáveis abaixo no ambiente do serviço. Mantenha as credenciais no gerenciador de segredos da hospedagem.
 2. Na etapa de compilação, execute `npm ci --include=dev` e `npm run build`. O script de instalação gera o Prisma Client. Publique `dist` completo, incluindo `dist/client`, `dist/server` e `dist/prisma/fintrack-demo.json`.
 3. Na etapa de implantação, com o Prisma CLI disponível, execute `npm run db:migrate` uma vez por versão. O botão **Explorar demo** funciona com o banco migrado. A carga complementar `npm run db:seed` é exclusiva para desenvolvimento.
-4. Na raiz do projeto, com as dependências de execução e o Prisma Client gerado para o sistema de destino, inicie `npm start`. Publique a aplicação por HTTPS na origem configurada. O Fastify atende a interface e a API na mesma porta.
+4. Na pasta `FinTrack/`, com as dependências de execução e o Prisma Client gerado para o sistema de destino, inicie `npm start`. Publique a aplicação por HTTPS na origem configurada. O Fastify atende a interface e a API na mesma porta.
 
 | Variável | Definição |
 | --- | --- |

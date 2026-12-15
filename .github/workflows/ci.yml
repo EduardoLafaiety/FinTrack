@@ -8,6 +8,9 @@ permissions:
 jobs:
   validar:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: FinTrack
     timeout-minutes: 15
     services:
       postgres:
@@ -33,6 +36,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: FinTrack/package-lock.json
       - run: npm ci
       - run: npm run db:migrate
       - run: npm run db:seed

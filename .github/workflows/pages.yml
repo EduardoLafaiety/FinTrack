@@ -15,6 +15,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: FinTrack
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -24,11 +27,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: FinTrack/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build:pages
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist/pages
+          path: FinTrack/dist/pages
 
   deploy:
     needs: build
