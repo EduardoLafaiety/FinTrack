@@ -191,7 +191,6 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
   const page = useRef<HTMLElement>(null)
   const { motion } = settings
   useEffect(() => {
-    document.title = 'FinTrack · Seu dinheiro, sob controle.'
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
   }, [])
   useLayoutEffect(() => {

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Eye, EyeOff, LogOut } from 'lucide-react'
 import type { User } from '../shared/types'
 import { api, ApiException } from './api'
@@ -156,9 +156,6 @@ function Credentials({
 
 export function Access({ done, create }: { done: (user: User) => void; create: boolean }) {
   const mode = create ? 'register' : 'login'
-  useEffect(() => {
-    document.title = (__PAGES__ ? 'Como Usar' : create ? 'Criar conta' : 'Entrar') + ' · FinTrack'
-  }, [create])
   return (
     <main className="access" tabIndex={-1}>
       <div className="access-art">

@@ -76,14 +76,13 @@ export function Workspace({ user, onUser, settings, url }: Props) {
   const { hidden } = prefs
   const toggle = () => save({ hidden: !hidden })
   useEffect(() => {
-    document.title = title + ' · FinTrack'
     const dismiss = () => {
       setMenu(false)
       setEditor(null)
     }
     window.addEventListener('popstate', dismiss)
     return () => window.removeEventListener('popstate', dismiss)
-  }, [title])
+  }, [])
   useEffect(() => {
     if (!toast) return
     const timer = setTimeout(() => {
