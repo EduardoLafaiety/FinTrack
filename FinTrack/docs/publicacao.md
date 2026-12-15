@@ -1,6 +1,8 @@
 # Publicar o FinTrack com PostgreSQL
 
-O [GitHub Pages](https://eduardolafaiety.github.io/FinTrack/) continua disponível como demonstração com dados fictícios por aba. O procedimento abaixo cria uma instalação independente com login e dados persistentes. O [contêiner](../Dockerfile) compila a interface e serve o React e a API FastAPI no mesmo endereço HTTPS.
+O [FinTrack no Render](https://fintrack-8t71.onrender.com/) usa PostgreSQL 17 no Neon. A [verificação de prontidão](https://fintrack-8t71.onrender.com/api/ready) consulta o banco sem expor os dados. O [GitHub Pages](https://eduardolafaiety.github.io/FinTrack/) continua disponível como demonstração com dados fictícios por aba.
+
+O procedimento abaixo cria uma instalação independente. O [contêiner](../Dockerfile) compila a interface e serve o React e a API FastAPI no mesmo endereço HTTPS. O endereço fornecido pelo Render permite publicar sem comprar um domínio.
 
 ## 1. Criar o banco
 
@@ -19,7 +21,7 @@ Guarde a URL completa, incluindo os parâmetros de TLS, no campo secreto `DATABA
 
 O [botão de implantação](https://render.com/docs/deploy-to-render) cria uma cópia com atualizações manuais. Para publicar uma revisão, confira o [resultado dos testes](https://github.com/EduardoLafaiety/FinTrack/actions/workflows/ci.yml) e use **Manual Deploy** no serviço. O envio à branch `main` continua atualizando a demonstração estática.
 
-## 3. Associar um domínio próprio
+## 3. Associar um domínio próprio (opcional)
 
 Prefira um subdomínio livre, como `fintrack.exemplo.com`. Antes de alterar o DNS, confira os registros existentes e o limite de domínios do plano.
 

@@ -2,7 +2,9 @@
 
 **Seu dinheiro, sob controle.** O FinTrack reúne contas, movimentações e orçamentos em um painel de finanças pessoais. Você registra os valores em reais sem conectar sua conta bancária.
 
-**[Explorar a demonstração 3D](https://eduardolafaiety.github.io/FinTrack/)** · [Ir direto ao painel](https://eduardolafaiety.github.io/FinTrack/#/app) · [Guia de instalação](../FinTrack/README.md) · [API REST](../FinTrack/docs/api.md) · [Diagrama do banco de dados](../FinTrack/docs/banco-de-dados.md)
+**[Abrir o FinTrack](https://fintrack-8t71.onrender.com/)** · [Demonstração instantânea](https://eduardolafaiety.github.io/FinTrack/#/app) · [Guia de instalação](../FinTrack/README.md) · [API REST](../FinTrack/docs/api.md) · [Diagrama do banco de dados](../FinTrack/docs/banco-de-dados.md)
+
+Para testar sem cadastro, selecione **Entrar** abaixo do título na página inicial. O primeiro acesso após um período de inatividade pode levar cerca de um minuto. Use dados fictícios nas duas versões.
 
 **Frontend** · React 19, TypeScript, Vite e Three.js<br>
 **Backend** · Python 3.12, FastAPI, Pydantic, SQLAlchemy e PostgreSQL<br>
@@ -18,9 +20,9 @@
 
 ## Arquitetura
 
-A **demonstração estática** no GitHub Pages usa o perfil fictício de Ana Lima. As alterações ficam na sessão da aba. Use apenas dados fictícios.
+A **[aplicação completa](https://fintrack-8t71.onrender.com/)** roda no Render. O FastAPI serve a interface, autentica usuários por sessão e grava os lançamentos em PostgreSQL 17 no Neon. A API valida os valores e trabalha com centavos inteiros.
 
-A **aplicação completa** oferece cadastro, autenticação por sessão e persistência em PostgreSQL. A API valida os lançamentos e trabalha com valores inteiros em centavos.
+A **[demonstração estática](https://eduardolafaiety.github.io/FinTrack/)** no GitHub Pages usa o perfil fictício de Ana Lima. As alterações ficam na sessão da aba.
 
 ```mermaid
 flowchart TD

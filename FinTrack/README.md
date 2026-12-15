@@ -1,6 +1,6 @@
 # FinTrack
 
-**[Abrir a demonstração](https://eduardolafaiety.github.io/FinTrack/)** · [Ir direto ao painel](https://eduardolafaiety.github.io/FinTrack/#/app) · [Ver movimentações](https://eduardolafaiety.github.io/FinTrack/#/app/movimentacoes)
+**[Abrir a aplicação completa](https://fintrack-8t71.onrender.com/)** · [Demonstração estática](https://eduardolafaiety.github.io/FinTrack/) · [Ir direto ao painel](https://eduardolafaiety.github.io/FinTrack/#/app) · [Ver movimentações](https://eduardolafaiety.github.io/FinTrack/#/app/movimentacoes)
 
 **Seu dinheiro, sob controle.** Registre receitas, despesas e transferências entre contas próprias. Confira em reais quanto você tem, o que mudou no mês e o que ainda vai vencer. A moeda de 1 real, a cédula de US$ 100 e o cartão são elementos visuais. O FinTrack funciona sem conexão bancária e não movimenta dinheiro.
 
@@ -8,11 +8,15 @@
 
 ![Visão geral de Ana Lima em dezembro de 2026, com R$ 8.420,00 de saldo, gráfico diário e alerta de Alimentação](docs/screenshots/desktop/painel.png)
 
+## Experimentar com a API e o PostgreSQL
+
+Na [aplicação publicada no Render](https://fintrack-8t71.onrender.com/), clique em **Entrar** abaixo do título para explorar o perfil fictício. Registre uma despesa, saia pelo menu **Meu Perfil** e volte à demonstração no mesmo navegador para conferir a alteração. Para experimentar o fluxo de autenticação, use o [cadastro](https://fintrack-8t71.onrender.com/cadastro) e o [login](https://fintrack-8t71.onrender.com/entrar) com dados de teste. A primeira abertura após um período de inatividade pode levar cerca de um minuto.
+
 ## Experimentar no GitHub Pages
 
 Clique em **Entrar** para abrir o perfil fictício de Ana Lima ou em **Como Usar** para ver as instruções. Passe o ponteiro sobre o cartão, selecione uma despesa no gráfico e observe como o extrato se ajusta à data escolhida. Em **Meu perfil**, use **Restaurar demonstração** para retornar aos dados iniciais.
 
-Use apenas informações fictícias. Nesta edição, os lançamentos ficam na sessão da aba do navegador. O site público não pede senha. Cadastro, autenticação e persistência em PostgreSQL estão disponíveis ao executar a aplicação completa.
+Use apenas informações fictícias. Nesta edição, o site abre sem senha e os lançamentos ficam na sessão da aba do navegador. As duas versões são independentes.
 
 O [workflow de publicação](../.github/workflows/pages.yml) gera a demonstração a cada envio à branch `main`. Para validar a versão estática localmente, execute `npm ci`, `npm run build:pages` e `npx vite preview --mode pages` dentro de `FinTrack/`. Apenas `FinTrack/dist/pages` é publicado. Os links usam `#/app` para funcionar também quando alguém recarrega uma página interna.
 
