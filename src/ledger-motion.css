@@ -1,0 +1,202 @@
+/* A linha do extrato e sua contrapartida no painel usam a mesma luz. */
+.entries .entry-row {
+  isolation: isolate;
+}
+.entries .entry-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -.45vw 0 -1vw;
+  pointer-events: none;
+  border-left: 4px solid var(--primary);
+  border-radius: 3px;
+  z-index: -1;
+  opacity: 0;
+}
+.entries .entry-row:is(:hover, :focus-visible, :active)::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 185px 160% at var(--row-light, 50%) 65%, #e5ff5621, transparent),
+    linear-gradient(105deg, #e7fc521f, #e4ff650b 80%, #e7fc521a);
+}
+.entries .amount {
+  position: relative;
+}
+.amount-ink {
+  position: absolute;
+  width: 100%;
+  height: .43em;
+  left: 0;
+  top: 100%;
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  pointer-events: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.entry-row:is(:hover, :focus-visible, :active) .amount-ink {
+  stroke-dashoffset: 0;
+}
+.entry-row:is(:hover, :focus-visible) > svg,
+.search:focus-within > svg,
+.plot-label[data-highlighted='true'] {
+  color: var(--primary);
+}
+
+/* A data selecionada sempre continua presa à escala do gráfico. */
+.plot-guide {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px dashed #e3ff71a1;
+  pointer-events: none;
+}
+.balance-plot .plot-callout span {
+  background: var(--dark);
+  border-color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  border-radius: 3px;
+}
+.balance-plot .plot-point i::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1px solid var(--primary);
+  border-radius: inherit;
+  opacity: 0;
+}
+.balance-plot .plot-grid path {
+  stroke: #898f768f;
+}
+.balance-plot .plot-label[data-highlighted='true']::before {
+  border-color: currentColor;
+}
+
+/* Animações curtas. Ao digitar uma pesquisa, os resultados aparecem sem espera. */
+@media (prefers-reduced-motion: no-preference) {
+  .workspace[data-motion='on'] .entries[data-filtered='false'] .entry-row {
+    animation: ledger-arrive 285ms var(--ease) var(--row-delay) backwards;
+  }
+  .workspace[data-motion='on'] .history-list .entries[data-filtered='true'] .entry-row {
+    animation: none;
+  }
+  .workspace[data-motion='on'] .entries .entry-row::before {
+    transition: opacity 200ms ease-out;
+  }
+  .workspace[data-motion='on'] .entries .entry-row:is(:hover, :focus-visible)::before {
+    animation: ledger-sweep 280ms var(--ease);
+  }
+  .workspace[data-motion='on'] .entry-row > svg,
+  .workspace[data-motion='on'] :is(.latest > .link, .share-row, .flows button) svg {
+    transition: translate 220ms var(--ease), color 160ms;
+  }
+  .workspace[data-motion='on'] .entry-row:is(:hover, :focus-visible) > svg {
+    translate: .23em 0;
+  }
+  .workspace[data-motion='on'] .amount-ink {
+    transition: stroke-dashoffset 180ms ease-in;
+  }
+  .workspace[data-motion='on'] .entry-row:is(:hover, :focus-visible) .amount-ink {
+    transition: stroke-dashoffset 310ms var(--ease) 55ms;
+  }
+  .workspace[data-motion='on'] :is(.latest > .link, .share-row, .flows button):is(:hover, :focus-visible) svg {
+    translate: 15% -15%;
+  }
+  .workspace[data-motion='on'] .flows button + button:is(:hover, :focus-visible) svg {
+    translate: 15% 15%;
+  }
+  .workspace[data-motion='on'] .search {
+    position: relative;
+  }
+  .workspace[data-motion='on'] .search::after,
+  .workspace[data-motion='on'] .transaction-context::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 2px;
+    background: var(--primary);
+    transform-origin: left;
+    pointer-events: none;
+  }
+  .workspace[data-motion='on'] .search::after {
+    transition: scale 270ms var(--ease);
+    scale: 0 1;
+  }
+  .workspace[data-motion='on'] .search:focus-within::after {
+    scale: 1;
+  }
+  .workspace[data-motion='on'] .filter-grid:not([hidden]),
+  .workspace[data-motion='on'] .transaction-detail .form {
+    animation: ledger-arrive 270ms var(--ease) backwards;
+  }
+  .workspace[data-motion='on'] .transaction-context {
+    position: relative;
+  }
+  .workspace[data-motion='on'] .transaction-context::after {
+    background: linear-gradient(to right, var(--pink), transparent 92%);
+    animation: ledger-sweep 460ms var(--ease) 130ms backwards;
+  }
+  .workspace[data-motion='on'] .transaction-detail .form {
+    animation-delay: 125ms;
+  }
+  .workspace[data-motion='on'] .balance-line {
+    filter: drop-shadow(0 2px 4px #d2ff0038);
+  }
+  .workspace[data-motion='on'] .plot-wash {
+    animation: ledger-sweep 560ms var(--ease);
+    transition: clip-path 170ms var(--ease);
+  }
+  .workspace[data-motion='on'] .plot-point i {
+    transition: scale 200ms var(--ease), box-shadow 200ms;
+  }
+  .workspace[data-motion='on'] .plot-point[data-active='true'] i::after {
+    animation: ledger-ripple 680ms ease-out;
+  }
+  .workspace[data-motion='on'] .plot-guide {
+    transform-origin: bottom;
+    animation: ledger-guide 210ms var(--ease);
+    transition: left 165ms var(--ease);
+  }
+  .workspace[data-motion='on'] .plot-callout {
+    transition: left 165ms var(--ease), top 165ms var(--ease);
+    animation: ledger-arrive 175ms var(--ease);
+  }
+  .workspace[data-motion='on'] .plot-callout span {
+    transition: transform 165ms var(--ease);
+  }
+  .workspace[data-motion='on'] .plot-callout .pointer-ink path {
+    animation: sign 420ms linear;
+  }
+  .workspace[data-motion='on'] :is(.limit-alert, .bar-data, .share-row) .meter i {
+    position: relative;
+    overflow: hidden;
+  }
+  .workspace[data-motion='on'] :is(.limit-alert, .bar-data, .share-row):is(:hover, :focus-visible) .meter i::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, #ffffffd9, transparent 65%);
+    animation: ledger-polish 620ms ease-in-out both;
+  }
+}
+@keyframes ledger-arrive {
+  from {
+    opacity: .12;
+    translate: 0 12px;
+  }
+}
+@keyframes ledger-sweep {
+  from { clip-path: polygon(-1% -1%, 1% -1%, -2% 101%, -1% 101%); }
+  to { clip-path: polygon(-1% -1%, 104% -1%, 101% 101%, -1% 101%); }
+}
+@keyframes ledger-ripple {
+  from { opacity: .95; scale: .75; }
+  to { opacity: 0; scale: 2.25; }
+}
+@keyframes ledger-guide {
+  from { scale: 1 .1; }
+}
+@keyframes ledger-polish {
+  from { translate: -100% 0; }
+  to { translate: 100% 0; }
+}

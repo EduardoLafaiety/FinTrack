@@ -1,0 +1,303 @@
+/* O detalhe de uma movimentação mantém a largura do histórico ao fundo. */
+dialog:has(.transaction-detail) {
+  width: min(34rem, 100%);
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  inset: 0 0 0 auto;
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  padding: 0;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+dialog:has(.transaction-detail) .dialog-body {
+  padding: clamp(20px, 3vw, 38px);
+  padding-bottom: max(env(safe-area-inset-bottom), 32px);
+}
+dialog:has(.transaction-detail) .section-head {
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.transaction-heading {
+  display: block;
+  font: 800 clamp(1.7rem, 3.3vw, 2.375rem)/1.12 var(--heading);
+  letter-spacing: -0.045em;
+}
+.transaction-context {
+  outline: 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+}
+.transaction-value {
+  font: 750 clamp(1.48rem, 3vw, 2rem)/1.28 var(--heading);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  display: block;
+  margin-bottom: 6px;
+}
+.transaction-context p {
+  color: var(--muted);
+}
+.workspace[data-motion='on'] .transaction-heading {
+  view-transition-name: entry-title;
+}
+.workspace[data-motion='on'] .transaction-value {
+  view-transition-name: entry-value;
+}
+.workspace[data-motion='on'] dialog[open]:has(.transaction-detail) {
+  animation: detail-slide 0.28s cubic-bezier(0.22, 0.76, 0.24, 1);
+}
+@keyframes detail-slide {
+  from {
+    translate: 100% 0;
+  }
+}
+@media (max-width: 600px) {
+  dialog:has(.transaction-detail) {
+    width: 100vw;
+    border: 0;
+  }
+}
+.editor-inputs,
+.editor-flow:not([hidden]) {
+  display: contents;
+}
+.editor-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.editor-pair .field,
+.editor-pair input,
+.editor-pair select,
+.editor-money {
+  max-width: 100%;
+  min-width: 0;
+}
+.editor-money {
+  position: relative;
+}
+.editor-money:has(button) input {
+  padding-right: 46px;
+}
+.editor-money button {
+  position: absolute;
+  right: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.editor-type,
+.editor-swatch {
+  display: flex;
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.editor-type {
+  border: 1px solid var(--line);
+}
+.editor-sr,
+.editor-type input,
+.editor-swatch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.editor-type label,
+.editor-swatch label {
+  position: relative;
+  cursor: pointer;
+  min-height: 44px;
+}
+.editor-type label {
+  flex: auto;
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+.editor-type label + label {
+  border-left: 1px solid var(--line);
+}
+.editor-type span,
+.editor-swatch span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+}
+.editor-type :checked + span,
+.editor-swatch:not(.editor-palette) :checked + span {
+  color: #111112;
+  background: var(--primary);
+}
+.editor-type :focus-visible + span,
+.editor-swatch :focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  position: relative;
+  z-index: 1;
+}
+.editor-swatch {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.editor-swatch legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 650;
+}
+.editor-swatch label {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+}
+.editor-swatch span {
+  width: 44px;
+  height: 44px;
+}
+.editor-swatch label:hover span {
+  box-shadow: 0 0 0 1px var(--line);
+}
+.editor-palette span {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.editor-palette svg {
+  background: #151710;
+  color: #fff;
+  border-radius: 50%;
+  padding: 2px;
+}
+.editor-palette :checked + span {
+  box-shadow:
+    0 0 0 2px #111112,
+    0 0 0 4px var(--ink);
+}
+.editor-help,
+.editor-prompt {
+  margin: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.editor-help {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.editor-prerequisite {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  border-left: 3px solid var(--primary);
+  padding: 10px 14px;
+}
+.editor-actions {
+  flex-wrap: wrap;
+}
+.editor-actions .editor-remove {
+  color: var(--red);
+  padding-inline: 4px;
+  margin-right: auto;
+}
+.workspace[data-motion='on'] dialog[open]:has(.editor-inputs, .editor-prompt) {
+  --editor-accent: var(--primary);
+}
+.workspace[data-motion='on'] dialog[open]:has(.editor-prompt ~ .form-actions .danger) {
+  --editor-accent: var(--red);
+}
+.workspace[data-motion='on'] dialog[open]:has(.editor-inputs, .editor-prompt):not(:has(.transaction-detail)) {
+  animation: editor-open 270ms var(--ease);
+}
+.workspace[data-motion='on'] dialog[open]:has(.editor-inputs, .editor-prompt)::backdrop {
+  animation: editor-shade 230ms ease-out;
+}
+.workspace[data-motion='on'] dialog[open]:has(.editor-inputs, .editor-prompt)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  transform-origin: left;
+  background: var(--editor-accent);
+  animation: editor-rule 380ms 90ms var(--ease) backwards;
+}
+.workspace[data-motion='on'] dialog .field > label {
+  transition: color 160ms ease-out;
+}
+.workspace[data-motion='on'] dialog .field:focus-within > label {
+  color: var(--primary);
+}
+.workspace[data-motion='on'] dialog .field:has([aria-invalid='true']) > label {
+  color: var(--red);
+}
+.workspace[data-motion='on'] dialog .field :is(input, select) {
+  transition: border-color 180ms ease, box-shadow 230ms var(--ease);
+}
+.workspace[data-motion='on'] dialog .field :is(input, select):focus:not([aria-invalid='true']) {
+  border-color: var(--primary);
+  box-shadow: inset 3px 0 var(--primary);
+}
+.workspace[data-motion='on'] .editor-type span {
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.workspace[data-motion='on'] .editor-swatch span {
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.workspace[data-motion='on'] .editor-swatch label:is(:hover, :focus-within) span {
+  transform: translateY(-2px);
+}
+.workspace[data-motion='on'] .editor-swatch :checked + span svg {
+  animation: editor-choice 280ms var(--ease);
+}
+@keyframes editor-open {
+  from {
+    opacity: 0.3;
+    transform: perspective(900px) translateY(16px) rotateX(-5deg) scale(0.98);
+  }
+}
+@keyframes editor-shade {
+  from {
+    background-color: transparent;
+  }
+}
+@keyframes editor-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes editor-choice {
+  from {
+    transform: rotate(-23deg) scale(0.55);
+  }
+}
+@media (max-width: 480px) {
+  .form:has(.editor-inputs) {
+    gap: 13px;
+  }
+  .editor-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  .editor-type label {
+    font-size: 0.82rem;
+  }
+  .editor-type span {
+    padding-inline: 3px;
+    overflow-wrap: anywhere;
+  }
+  .editor-actions .btn {
+    padding-inline: 9px;
+    font-size: 0.875rem;
+  }
+  .editor-actions {
+    gap: 8px;
+  }
+}

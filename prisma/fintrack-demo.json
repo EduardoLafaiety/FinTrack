@@ -1,0 +1,32 @@
+{
+  "name": "Ana Lima",
+  "email": "ana.lima@demo.fintrack.test",
+  "date": "2026-12-15",
+  "accounts": [
+    { "name": "Conta principal", "type": "CHECKING", "initialBalance": 100000 },
+    { "name": "Reserva", "type": "SAVINGS", "initialBalance": 300000 }
+  ],
+  "categories": [
+    { "type": "INCOME", "name": "Trabalho", "icon": "briefcase-business", "color": "#D2FF00" },
+    { "type": "INCOME", "name": "Rendimentos", "icon": "trending-up", "color": "#4D926E" },
+    { "type": "INCOME", "name": "Outras receitas", "icon": "plus", "color": "#625F9C" },
+    { "type": "EXPENSE", "name": "Moradia", "icon": "house", "color": "#B4B8A5" },
+    { "type": "EXPENSE", "name": "Alimentação", "icon": "shopping-cart", "color": "#D2FF00" },
+    { "type": "EXPENSE", "name": "Transporte", "icon": "car", "color": "#FF5599" },
+    { "type": "EXPENSE", "name": "Lazer", "icon": "clapperboard", "color": "#23888F" },
+    { "type": "EXPENSE", "name": "Saúde", "icon": "heart-pulse", "color": "#8154CB" },
+    { "type": "EXPENSE", "name": "Outras despesas", "icon": "ellipsis", "color": "#C98726" }
+  ],
+  "entries": [
+    { "date": "2026-12-02", "description": "Salário", "amount": 560000, "account": "Conta principal", "category": "Trabalho" },
+    { "date": "2026-12-04", "description": "Aluguel", "amount": 130000, "account": "Conta principal", "category": "Moradia" },
+    { "date": "2026-12-06", "description": "Mercado", "amount": 48000, "account": "Conta principal", "category": "Alimentação" },
+    { "date": "2026-12-08", "description": "Para a Reserva", "amount": 100000, "account": "Conta principal", "destination": "Reserva" },
+    { "date": "2026-12-10", "description": "Projeto freelance", "amount": 80000, "account": "Conta principal", "category": "Trabalho" },
+    { "date": "2026-12-12", "description": "Combustível", "amount": 20000, "account": "Conta principal", "category": "Transporte" }
+  ],
+  "budgets": [{ "category": "Alimentação", "limit": 60000, "month": "2026-12" }],
+  "recurrences": [
+    { "description": "Internet", "amount": 12000, "category": "Moradia", "account": "Conta principal", "frequency": "MONTHLY", "nextDate": "2026-12-15" }
+  ]
+}

@@ -1,0 +1,141 @@
+import { useId, type PointerEvent } from 'react'
+import { Tag } from 'lucide-react'
+import type { Category } from '../../shared/types'
+import { categoryIcons } from '../ui'
+import './metal.css'
+
+// O painel é uma referência imóvel. Medir o objeto inclinado faria o reflexo oscilar.
+export const metalInteraction = {
+  onPointerMove({ currentTarget, pointerType, clientX, clientY }: PointerEvent<HTMLDivElement>) {
+    if (pointerType === 'touch' || document.documentElement.dataset.motion !== 'on') return
+    const { left, top, width, height } = currentTarget.getBoundingClientRect()
+    currentTarget.style.setProperty('--metal-x', String(((clientX - left) / width) * 2 - 1))
+    currentTarget.style.setProperty('--metal-y', String(((clientY - top) / height) * 2 - 1))
+  },
+  onPointerLeave({ currentTarget }: PointerEvent<HTMLDivElement>) {
+    currentTarget.style.removeProperty('--metal-x')
+    currentTarget.style.removeProperty('--metal-y')
+  },
+}
+
+export function Ink() {
+  return (
+    <svg
+      className="manage-ink"
+      aria-hidden="true"
+      viewBox="0 0 420 36"
+      fill="none"
+      preserveAspectRatio="none"
+    >
+      <path
+        d="M127 23 Q-8 42 8 23 C46 1 309 -3 415 23"
+        stroke="#FF5599"
+        strokeWidth="3"
+        strokeLinecap="round"
+        pathLength="1"
+      />
+    </svg>
+  )
+}
+
+function MetalCard({ name }: { name?: string }) {
+  return (
+    <div className="fan-card">
+      <svg viewBox="0 0 320 200" width="100%" height="100%" fill="none">
+        <g stroke="currentColor" strokeWidth=".8">
+          {Array.from({ length: 75 }, (_, i) => (
+            <path
+              key={i}
+              d={`M-14 ${209 + i * 0.38} C ${50 + i * 2} ${90 + i * 3} ${262 - i} ${192 - i * 2.7} 336 ${-20 + i * 2.2}`}
+            />
+          ))}
+        </g>
+      </svg>
+      <i />
+      <span>FinTrack</span>
+      {name && <strong key={name}>{name}</strong>}
+    </div>
+  )
+}
+
+export function CardFan({ selected, name }: { selected?: string; name?: string }) {
+  return (
+    <div className="account-fan" aria-hidden="true" key={selected}>
+      <MetalCard />
+      <MetalCard />
+      <MetalCard name={name} />
+    </div>
+  )
+}
+
+// O relevo é decorativo. A lista contém os nomes e todos os controles.
+export function Mint({ item }: { item?: Category }) {
+  const Icon = item && Object.hasOwn(categoryIcons, item.icon) ? categoryIcons[item.icon] : Tag
+  return (
+    <div className="category-mint" aria-hidden="true" key={item?.id}>
+      <div className="mint-face" style={{ color: item?.color ?? 'var(--primary)' }}>
+        <svg viewBox="0 0 200 200" className="mint-engraving" fill="none" stroke="currentColor">
+          <circle cx="100" cy="100" r="93" strokeWidth="2" />
+          <circle cx="100" cy="100" r="88" strokeWidth="5" strokeDasharray="1 3" />
+          {Array.from({ length: 44 }, (_, i) => (
+            <ellipse
+              key={i}
+              cx="100"
+              cy="100"
+              rx="61"
+              ry="84"
+              strokeWidth=".85"
+              transform={'rotate(' + (i * 180) / 44 + ' 100 100)'}
+            />
+          ))}
+          <circle cx="100" cy="100" r="57" strokeWidth="1.25" />
+        </svg>
+        <Icon strokeWidth={2.3} className="mint-symbol" />
+      </div>
+    </div>
+  )
+}
+
+// A escala acompanha o mês do vencimento ou o percentual de consumo.
+export function Dial({ value, divisions }: { value: number; divisions: number }) {
+  const finish = useId()
+  const fraction = Math.min(1, value)
+  return (
+    <svg
+      className="metal-dial"
+      data-over={value > 1}
+      viewBox="-60 -60 120 120"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={finish} x2="0.65" y2="1">
+          <stop stopColor="#fcfae4" />
+          <stop offset=".3" stopColor="#54584c" />
+          <stop offset=".48" stopColor="#c4c4b6" />
+          <stop offset=".76" stopColor="#585949" />
+          <stop offset="1" stopColor="#ebe6ce" />
+        </linearGradient>
+      </defs>
+      <circle cy="3" r="46" stroke={`url(#${finish})`} strokeWidth="15" />
+      <circle r="46" stroke="#161810" strokeWidth="15" />
+      <circle r="46" stroke={`url(#${finish})`} strokeWidth="13" />
+      <circle r="46" stroke="#24251d" strokeWidth="10" />
+      <g transform="rotate(-90)" stroke="currentColor">
+        <circle
+          className="dial-fill"
+          r="46"
+          pathLength="1"
+          strokeDasharray={fraction + ' 1'}
+          strokeWidth="7"
+        />
+        <circle r="46" pathLength={divisions} strokeDasharray=".09 .91" stroke="#111112" strokeWidth="8" />
+        <circle r="34" pathLength={divisions} strokeDasharray=".12 .88" stroke="#a9ad9c" strokeWidth="4" />
+        <g transform={`rotate(${fraction * 360})`}>
+          <circle className="dial-pin" cx="46" r="4" strokeWidth="2" fill="var(--ink)" />
+        </g>
+      </g>
+      <path d="M-9 0H9M0 -9V9" stroke="#8c907f" />
+    </svg>
+  )
+}

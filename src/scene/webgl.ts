@@ -1,0 +1,307 @@
+import {
+  BufferGeometry,
+  CanvasTexture,
+  CircleGeometry,
+  DoubleSide,
+  Float32BufferAttribute,
+  LinearFilter,
+  Matrix4,
+  Mesh,
+  Raycaster,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  WebGLRenderer,
+  type Object3D,
+} from 'three'
+import { cardW, cardH, radius } from './engraving'
+import type { Finish } from './finish'
+import type { Rig } from './layout'
+
+const vertexShader = `
+varying vec2 surface;
+varying vec3 facing;
+void main() {
+  surface = uv;
+  facing = normalize(normalMatrix * normal);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+}`
+
+const surfaceShader = `
+varying vec2 surface;
+uniform sampler2D printMap;
+uniform float shift;
+uniform float sweep;
+#ifdef CARD
+uniform sampler2D silver;
+uniform sampler2D brush;
+uniform float reveal;
+#endif
+float glint(float d,float spread) { return exp(-d*d/spread); }
+void main() {
+  vec3 base=texture2D(printMap,surface).rgb;
+  float x=surface.x, y=surface.y;
+  #ifdef CARD
+    float mask=texture2D(brush,surface).a;
+    // A borda refrata a gravura em vez de colar uma luz circular sobre o cartão.
+    vec2 stepUV=vec2(.0052,.0089);
+    vec2 grad=vec2(texture2D(brush,surface+vec2(stepUV.x,0.)).a-
+                   texture2D(brush,surface-vec2(stepUV.x,0.)).a,
+                   texture2D(brush,surface+vec2(0.,stepUV.y)).a-
+                   texture2D(brush,surface-vec2(0.,stepUV.y)).a);
+    float wave=sin(y*38.+x*8.)*.042 + cos(x*39.-y*14.)*.042;
+    float field=mask*(1.+wave);
+    float edge=(1.-reveal)*glint(field-.32,.003);
+    vec2 refracted=surface+grad*vec2(.12,.17)*(1.-reveal);
+    vec3 platinum=texture2D(silver,refracted).rgb;
+    base=mix(base,platinum,mix(smoothstep(.18,.48,field),1.,reveal));
+    vec3 foil=mix(vec3(.86,1.,.15),vec3(1.,.5,.72),.5+.5*sin(18.*x-7.*y));
+    base+=foil*edge*.67;
+    float s=x-y*.115-shift;
+    float sheen=.235*glint(s-.648,.005) + .1*glint(s-.64,.00028) + .23*glint(s+.02,.0028);
+    sheen+=.14*glint(s-.925,.0014)+.055*glint(s-.26,.00056);
+    vec3 light=vec3(1.,.94,.98)*sheen;
+    base+=light*(1.-base)*(.97-.8*max(base.g-base.b,0.));
+  #else
+    float s=x-.26*y-shift*1.4;
+    base*=.91+.15*sin(6.*(x+y));
+    base+=vec3(1.,.95,.86)*(.135*glint(s-.26,.006)+.11*glint(s-.91,.009));
+  #endif
+  float line=x-.24*y-sweep;
+  float sparkle=.64*glint(line,.0007)+.23*glint(line+.04,.009);
+  base+=vec3(1.,.98,.82)*sparkle*(1.-base*.66);
+  gl_FragColor=vec4(base,1.);
+}`
+
+// Luzes alongadas acompanham o chanfro e as ranhuras nas bordas.
+const rimShader = `
+varying vec2 surface;
+varying vec3 facing;
+uniform float shift;
+float spot(float x,float k){return exp(-k*x*x);}
+void main(){
+  vec3 n=normalize(facing);
+  float t=surface.x + shift*.13;
+  float p=surface.y;
+  float intensity=.27+.14*sin(47.*t)+.03*sin(64.*t);
+  intensity+=.82*spot(fract(t*6.1)-.5,45.)+.21*spot(n.z-.55,112.);
+  intensity+=.42*spot(p-.12,300.)+.39*spot(p-.96,60.);
+  vec3 metal=vec3(1.,.935,.83);
+  #ifdef CARD
+    intensity+=.22*cos(p*18.)+.7*spot(p-.035,440.);
+    intensity+=.83*spot(t-.51,2100.)+.8*spot(t-.93,1300.);
+    if(p>.58 && p<.89) metal=vec3(.81,1.,.04);
+  #else
+    intensity+=.27*n.z+.16*sin(t*220.);
+    #ifdef GOLD
+      metal=vec3(1.,.696,.257);
+    #endif
+    intensity*=mix(1.,.43+.6*smoothstep(-.12,.62,cos(surface.x*1005.31)),smoothstep(.12,.24,p)*(1.-smoothstep(.86,.94,p)));
+  #endif
+  gl_FragColor=vec4(metal*max(.12,intensity),1.);
+}`
+
+function cardOutline() {
+  const points: Vector2[] = []
+  for (let side = 0; side < 4; side++) {
+    const x = (side === 0 || side === 3 ? 1 : -1) * (cardW / 2 - radius)
+    const y = (side < 2 ? 1 : -1) * (cardH / 2 - radius)
+    for (let i = 0; i <= 20; i++) {
+      const a = ((side + i / 20) * Math.PI) / 2
+      points.push(new Vector2(x + radius * Math.cos(a), y + radius * Math.sin(a)))
+    }
+  }
+  return points
+}
+
+function cardFront(outline: Vector2[]) {
+  const pos = [0, 0, 0],
+    uv = [0.5, 0.5],
+    indices: number[] = []
+  outline.forEach(({ x, y }, i) => {
+    pos.push(x, y, 0)
+    uv.push(x / cardW + 0.5, y / cardH + 0.5)
+    indices.push(0, i + 1, ((i + 1) % outline.length) + 1)
+  })
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(pos, 3))
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+// Cada anel do perfil é ligado ao seguinte por uma faixa de triângulos.
+function edge(card: Vector2[] | null) {
+  const rings = card
+    ? [
+        [0, 0],
+        [1.7, -0.65],
+        [3, -2.2],
+        [3.35, -4],
+        [3.35, -10],
+        [2.6, -12],
+        [0, -13.5],
+      ]
+    : [
+        [0.965, 0],
+        [0.973, 0.012],
+        [0.985, 0.013],
+        [1, 0],
+        [1, -0.015],
+        [1, -0.123],
+        [0.996, -0.136],
+        [0.97, -0.151],
+      ]
+  const steps = card ? card.length : 640
+  const vertices: number[] = [],
+    uvs: number[] = [],
+    indices: number[] = []
+  for (let i = 0; i <= steps; i++) {
+    const f = i / steps
+    const a = f * Math.PI * 2
+    const point = card?.[i % steps]
+    for (let j = 0; j < rings.length; j++) {
+      const [r, z] = rings[j]
+      if (point) {
+        const u = Math.max(0, Math.abs(point.x) - cardW / 2 + radius) / radius
+        const v = Math.max(0, Math.abs(point.y) - cardH / 2 + radius) / radius
+        vertices.push(point.x + Math.sign(point.x) * u * r, point.y + Math.sign(point.y) * v * r, z)
+      } else {
+        const rad = r - (i % 4 === 2 && (j === 4 || j === 5) ? 0.014 : 0)
+        vertices.push(Math.cos(a) * rad, Math.sin(a) * rad, z)
+      }
+      const along = point ? (point.x / cardW + 0.5) * 0.79 + (point.y / cardH + 0.5) * 0.21 : f
+      uvs.push(along, j / (rings.length - 1))
+      if (i < steps && j < rings.length - 1) {
+        const ix = i * rings.length + j
+        indices.push(ix, ix + 1, ix + rings.length, ix + rings.length, ix + 1, ix + rings.length + 1)
+      }
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3))
+  geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+export function buildWebGL(
+  host: HTMLElement,
+  rig: Rig,
+  art: Finish,
+  canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
+) {
+  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
+  const scene = new Scene()
+  const resources: Array<{ dispose: () => void }> = []
+  const raycaster = new Raycaster()
+  const shift = { value: 0 }
+  const sweep = { value: -1 }
+  const reveal = { value: 0 }
+
+  function texture(image: HTMLCanvasElement) {
+    const map = new CanvasTexture(image)
+    map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+    resources.push(map)
+    return map
+  }
+  const mask = texture(art.mask.canvas)
+  mask.minFilter = LinearFilter
+  mask.generateMipmaps = false
+  let maskVersion = -1
+  const silver = texture(art.platinum)
+  const shape = cardOutline()
+
+  function mount(group: Object3D, print: HTMLCanvasElement, card = false, gold = false) {
+    const printMap = texture(print)
+    const defines = card ? { CARD: 1 } : gold ? { GOLD: 1 } : {}
+    const surface = new ShaderMaterial({
+      vertexShader,
+      fragmentShader: surfaceShader,
+      defines,
+      uniforms: {
+        shift,
+        sweep,
+        reveal,
+        printMap: { value: printMap },
+        silver: { value: silver },
+        brush: { value: mask },
+      },
+    })
+    const rim = new ShaderMaterial({
+      vertexShader,
+      fragmentShader: rimShader,
+      defines,
+      uniforms: { shift },
+      side: DoubleSide,
+    })
+    const front = card ? cardFront(shape) : new CircleGeometry(0.967, 160)
+    const sides = edge(card ? shape : null)
+    const face = new Mesh(front, surface)
+    const back = new Mesh(front, surface)
+    back.position.z = card ? -13.5 : -0.151
+    back.rotation.y = Math.PI
+    resources.push(surface, rim, front, sides)
+    group.add(face, new Mesh(sides, rim), back)
+    scene.add(group)
+    return face
+  }
+  const card = mount(rig.card, art.graphite, true)
+  mount(rig.dollar, art.dollar)
+  mount(rig.real, art.real, false, true)
+  host.replaceChildren(canvas)
+  host.dataset.renderer = 'webgl'
+  canvas.style.cssText = 'width:100%;height:100%;display:block'
+  const coarse = matchMedia('(pointer:coarse)')
+  const lastCard = new Matrix4()
+  const lastDollar = new Matrix4()
+  let w = 0,
+    h = 0
+  return {
+    hit(x: number, y: number) {
+      raycaster.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), rig.camera)
+      const intersect = raycaster.intersectObjects([card, rig.dollar, rig.real], true)[0]
+      return intersect?.object === card ? intersect.uv : undefined
+    },
+    render(amount: number, width: number, height: number, moving: boolean) {
+      const dpr = Math.min(window.devicePixelRatio, coarse.matches ? 1.4 : 1.8, 1900 / width)
+      const targetW = Math.round(width * dpr),
+        targetH = Math.round(height * dpr)
+      // Durante a viagem da câmera o CSS interpola o tamanho visual. Recriar os
+      // buffers com antialias em cada quadro interromperia a animação em GPUs modestas.
+      if ((!moving || w === 0) && (w !== targetW || h !== targetH)) {
+        w = targetW
+        h = targetH
+        renderer.setSize(w, h, false)
+      } else if (
+        maskVersion === art.version &&
+        sweep.value === rig.sweep &&
+        reveal.value === amount &&
+        lastCard.equals(rig.card.matrixWorld) &&
+        lastDollar.equals(rig.dollar.matrixWorld)
+      ) {
+        // A página pode ter apenas deslocado a âncora. O quadro pronto continua válido.
+        return
+      }
+      lastCard.copy(rig.card.matrixWorld)
+      lastDollar.copy(rig.dollar.matrixWorld)
+      shift.value = rig.shine
+      sweep.value = rig.sweep
+      reveal.value = amount
+      if (maskVersion !== art.version) {
+        mask.needsUpdate = true
+        maskVersion = art.version
+      }
+      renderer.render(scene, rig.camera)
+    },
+    dispose() {
+      for (const item of resources) item.dispose()
+      renderer.dispose()
+      for (const obj of [rig.card, rig.dollar, rig.real]) obj.clear()
+      canvas.remove()
+    },
+  }
+}

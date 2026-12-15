@@ -1,0 +1,272 @@
+/* As três peças usam o mesmo molde. A gravura acompanha o plano de cada cartão. */
+.account-fan,
+.category-mint {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+}
+
+.account-fan {
+  width: min(100%, 440px);
+  aspect-ratio: 1.7;
+  justify-self: center;
+  perspective: 850px;
+}
+
+.fan-card {
+  position: absolute;
+  top: 14%;
+  left: 17%;
+  width: 66%;
+  aspect-ratio: 1.6;
+  overflow: hidden;
+  border: 0.25cqi solid #dddacc;
+  border-radius: 3.7cqi;
+  box-shadow:
+    0 0.55cqi #5d5749,
+    0 0.78cqi #beb289,
+    0 3cqi 6cqi #05090799;
+  background:
+    linear-gradient(
+      105deg,
+      #fff3,
+      transparent 22%,
+      #d9d6c422 33%,
+      transparent 52%,
+      #f6ebe04a 68%,
+      transparent 82%
+    ),
+    repeating-linear-gradient(-7deg, #fff0 0 1px, #ffffff10 1px 2px, #0002 2px 3px),
+    linear-gradient(145deg, #30302f 24%, #141310 55%, #3a3b31 97%);
+  transform: rotateX(14deg) rotateY(9deg) rotateZ(-6deg);
+}
+
+.fan-card:first-child {
+  transform: translate(-18%, 5%) rotateZ(-19deg) rotateX(15deg);
+  filter: brightness(0.75);
+}
+
+.fan-card:nth-child(2) {
+  transform: translate(18%, -5%) rotateZ(14deg) rotateX(13deg);
+  filter: brightness(0.89);
+}
+
+.fan-card svg {
+  position: absolute;
+  inset: 0;
+  color: var(--primary);
+}
+
+.fan-card i {
+  position: absolute;
+  width: 14%;
+  aspect-ratio: 1;
+  left: 8%;
+  top: 36%;
+  mask: url('/brand.svg') center / contain no-repeat;
+  background: linear-gradient(135deg, #fffbe8 20%, #8e8373 38%, #f6f3ee 56%, #786e61 77%);
+}
+
+.fan-card :is(span, strong) {
+  position: absolute;
+  left: 8%;
+  color: #fbf8ef;
+  text-shadow: 0 1px 2px #12120e;
+  font-family: var(--heading);
+}
+
+.fan-card span {
+  font-size: 5.5cqi;
+  line-height: 1;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  font-style: italic;
+  top: 10%;
+}
+
+.fan-card strong {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 54%;
+  white-space: nowrap;
+  top: 60%;
+  font-size: 3.45cqi;
+  font-weight: 600;
+}
+
+.category-mint {
+  width: min(64%, 222px);
+  aspect-ratio: 1;
+  justify-self: center;
+  transform: perspective(600px) rotateZ(13deg) rotateY(-24deg) rotateX(14deg);
+}
+
+.category-mint::before,
+.mint-face {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.category-mint::before {
+  transform: translate(-5%, 3%);
+  box-shadow:
+    0 3cqi 3cqi #0009,
+    0 7cqi 12cqi #080904;
+  background:
+    repeating-conic-gradient(#231f1888 0deg 1deg, transparent 1deg 2.75deg),
+    conic-gradient(#878276, #ccc9bf 27%, #534f41 51%, #fffcf1 72%, #494337 88%, #878276);
+}
+
+.mint-face {
+  display: grid;
+  place-items: center;
+  border: 0.6cqi solid #ede8db;
+  box-shadow:
+    0 0.75cqi #4f4c44,
+    inset 0 0 0 1cqi #514e45,
+    inset 0 0 0 1.25cqi #fff6;
+  background:
+    repeating-radial-gradient(#0001 0 1px, #fff1 1px 2px, transparent 2px 3px),
+    conic-gradient(
+      from 40deg,
+      #544f44,
+      #d3d1c5 17%,
+      #555249 34%,
+      #eee8de 53%,
+      #62594c 76%,
+      #e4e0cc 84%,
+      #544f44
+    );
+}
+
+.mint-engraving,
+.mint-symbol {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1px #27231a);
+}
+
+.mint-symbol {
+  width: 39%;
+  height: 39%;
+  transform: rotateZ(-10deg);
+  filter: drop-shadow(0 -0.65cqi 0.1cqi #fdfaf0) drop-shadow(-0.7cqi 0.95cqi #373428)
+    drop-shadow(-0.55cqi 0.85cqi #171713) drop-shadow(0 1.5cqi 1cqi #201c10aa);
+}
+
+.metal-dial {
+  width: 100%;
+  color: var(--primary);
+  transform: perspective(420px) rotateX(22deg) rotateY(-12deg);
+  filter: drop-shadow(0 10px 7px #08090480);
+}
+.metal-dial[data-over='true'] {
+  color: var(--red);
+}
+.dial-pin {
+  filter: drop-shadow(0 0 3px currentColor);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace[data-motion='on'] .manage-hero {
+    --metal-x: 0;
+    --metal-y: 0;
+  }
+  .workspace[data-motion='on'] .manage-hero :is(.metal-dial, .fan-card, .category-mint, .contours) {
+    transition: transform 460ms var(--ease);
+  }
+  .workspace[data-motion='on'] .manage-hero .contours {
+    transform: translate(calc(-1.8% * var(--metal-x)), calc(-3% * var(--metal-y)));
+  }
+  .workspace[data-motion='on'] .metal-dial {
+    transform: perspective(420px) rotateX(calc(22deg - var(--metal-y) * 13deg))
+      rotateY(calc(-12deg + var(--metal-x) * 17deg));
+  }
+  .workspace[data-motion='on'] .dial-fill {
+    animation: read-dial 780ms var(--ease) backwards;
+    transition: stroke-dasharray 350ms var(--ease);
+  }
+  .workspace[data-motion='on'] .dial-pin {
+    animation: set-dial 360ms 500ms var(--ease) backwards;
+  }
+  .workspace[data-motion='on'] .fan-card {
+    animation: open-fan 620ms var(--ease) backwards;
+    transform: translateY(calc(var(--metal-y) * -4%)) rotateX(calc(14deg - var(--metal-y) * 11deg))
+      rotateY(calc(9deg + var(--metal-x) * 16deg)) rotateZ(calc(-6deg + var(--metal-x) * 5deg));
+  }
+  .workspace[data-motion='on'] .fan-card:first-child {
+    animation-delay: 55ms;
+    transform: translate(-18%, 5%) rotateZ(calc(-19deg + var(--metal-x) * 4deg))
+      rotateX(calc(15deg - var(--metal-y) * 6deg));
+  }
+  .workspace[data-motion='on'] .fan-card:nth-child(2) {
+    animation-delay: 95ms;
+    transform: translate(18%, -5%) rotateZ(calc(14deg + var(--metal-x) * 5deg))
+      rotateX(calc(13deg - var(--metal-y) * 8deg));
+  }
+  .workspace[data-motion='on'] .category-mint {
+    animation: turn-coin 620ms var(--ease) backwards;
+    transform: perspective(600px) rotateZ(calc(13deg + var(--metal-x) * 6deg))
+      rotateY(calc(-24deg + var(--metal-x) * 23deg)) rotateX(calc(14deg - var(--metal-y) * 16deg));
+  }
+  .workspace[data-motion='on'] .mint-face {
+    overflow: hidden;
+  }
+  .workspace[data-motion='on'] :is(.fan-card, .mint-face)::after {
+    content: '';
+    position: absolute;
+    inset: 0 -35%;
+    background: linear-gradient(115deg, transparent 35%, #fffce54a 47%, #fff9dc91 50%, transparent 61%);
+    transform: translateX(calc(var(--metal-x) * 38% - var(--metal-y) * 8%));
+    transition: transform 390ms var(--ease);
+    animation: catch-light 860ms var(--ease) backwards;
+    pointer-events: none;
+  }
+}
+@keyframes open-fan {
+  from {
+    transform: translateY(6%) rotateX(30deg) rotateY(-18deg) rotateZ(-2deg);
+  }
+}
+@keyframes turn-coin {
+  from {
+    transform: perspective(600px) rotateZ(-20deg) rotateY(74deg) rotateX(14deg);
+  }
+}
+@keyframes catch-light {
+  from {
+    transform: translateX(-57%);
+  }
+  60% {
+    transform: translateX(57%);
+  }
+}
+@keyframes read-dial {
+  from {
+    stroke-dasharray: 0 1;
+  }
+}
+@keyframes set-dial {
+  from {
+    opacity: 0;
+    transform: translateX(-11px);
+  }
+}
+@container (max-width:640px) {
+  .category-mint {
+    width: 86%;
+  }
+}
+@container (max-width:325px) {
+  .category-mint {
+    width: 55%;
+  }
+  .account-fan {
+    width: 82%;
+  }
+}
