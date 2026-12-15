@@ -47,7 +47,7 @@ function grain(c: Pen, strength: number) {
   c.restore()
 }
 
-function ribbon(c: Pen) {
+function ribbon(c: Pen, silver: boolean) {
   const f = new Path2D(
     'M10 29C19 6 21 2 39 2H63C59 14 57 18 44 18H27C20 18 14 22 10 29ZM1 56C9 33 13 24 28 24H50C46 35 43 40 33 40H25C18 40 21 52 1 56Z',
   )
@@ -77,6 +77,14 @@ function ribbon(c: Pen) {
     '#f9eee4',
   ])
   c.fill(f)
+  // A luz da gravura passa pelo miolo do F, preservando o chanfro e o relevo.
+  if (!silver) {
+    c.save()
+    c.globalCompositeOperation = 'destination-out'
+    c.globalAlpha = 0.86
+    c.fill(f)
+    c.restore()
+  }
   c.strokeStyle = '#fffdeb'
   c.lineWidth = 0.42
   c.stroke(f)
@@ -192,8 +200,15 @@ export function cardSurface(silver: boolean) {
   c.shadowBlur = 6
   c.fillStyle = silver ? '#141915' : '#fffef9'
   c.fillText('FinTrack', 0, 0, 318)
+  if (!silver) {
+    // A camada branca residual mantém as letras legíveis na fase azul do ciclo.
+    c.shadowColor = 'transparent'
+    c.globalCompositeOperation = 'destination-out'
+    c.globalAlpha = 0.78
+    c.fillText('FinTrack', 0, 0, 318)
+  }
   c.restore()
-  ribbon(c)
+  ribbon(c, silver)
   c.strokeStyle = '#fffde1cb'
   c.lineWidth = 2
   c.beginPath()

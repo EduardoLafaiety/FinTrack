@@ -4,7 +4,7 @@ import type { Category } from '../../shared/types'
 import { viewportPointer } from '../pointer'
 import { RgbGradient, RgbStroke } from '../scene/RgbStroke'
 import { spectrum } from '../scene/spectrum'
-import { categoryIcons } from '../ui'
+import { Brand, categoryIcons } from '../ui'
 import './metal.css'
 
 // O listener acompanha a montagem da peça. Só o painel ilustrado recebe as variáveis.
@@ -85,8 +85,7 @@ function MetalCard({ name }: { name?: string }) {
           <rect className="fan-spectrum" x="-400" width="800" height="200" fill={`url(#${id})`} />
         </g>
       </svg>
-      <i />
-      <span>FinTrack</span>
+      <Brand />
       {name && <strong key={name}>{name}</strong>}
     </div>
   )

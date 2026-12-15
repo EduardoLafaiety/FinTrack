@@ -14,7 +14,12 @@ interface Props extends Range {
 
 export function RgbGradient({ id, period, origin = 0 }: Range & { id: string }) {
   const gradient = useRef<SVGLinearGradientElement>(null)
-  useLayoutEffect(() => connectSpectrum(gradient.current!, period), [period])
+  useLayoutEffect(() => {
+    const line = gradient.current!
+    return connectSpectrum(line.ownerSVGElement!, (phase) => {
+      line.setAttribute('gradientTransform', 'translate(' + (phase * period).toFixed(2) + ' 0)')
+    })
+  }, [period])
   return (
     <linearGradient
       id={id}

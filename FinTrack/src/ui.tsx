@@ -29,6 +29,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { Category } from '../shared/types'
+import { connectSpectrum, spectrum } from './scene/spectrum'
 
 export { money } from './manage/money'
 export const date = (day: string) => day.split('-').reverse().join('/')
@@ -90,12 +91,17 @@ export function CategoryIcon({ category }: { category: Category }) {
   )
 }
 
+const logoColors = spectrum.map((color) => `color-mix(in srgb, ${color}, var(--logo-tint))`).join(', ')
+
+function lightBrand(element: HTMLSpanElement | null) {
+  if (!element) return
+  element.style.setProperty('--logo-colors', logoColors)
+  return connectSpectrum(element, (phase) => element.style.setProperty('--logo-phase', phase.toFixed(4)))
+}
+
 export function Brand() {
   return (
-    <span className="brand">
-      <svg viewBox="0 0 64 57" fill="currentColor" aria-hidden="true">
-        <path d="M10 29C19 6 21 2 39 2H63C59 14 57 18 44 18H27C20 18 14 22 10 29ZM1 56C9 33 13 24 28 24H50C46 35 43 40 33 40H25C18 40 21 52 1 56Z" />
-      </svg>
+    <span ref={lightBrand} className="brand">
       FinTrack
     </span>
   )

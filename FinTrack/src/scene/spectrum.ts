@@ -4,7 +4,8 @@ export const spectrum = [
   '#ff647b', '#ff9360', '#ff549f', '#ab5aff', '#438aff', '#24dfff',
 ]
 
-const visible = new Map<SVGLinearGradientElement, number>()
+type Paint = (phase: number) => void
+const visible = new Map<Paint, Element>()
 let phase = 0
 let previous = 0
 let frame = 0
@@ -16,16 +17,12 @@ export function spectrumPhase(now: number) {
   return phase
 }
 
-function position(line: SVGLinearGradientElement, period: number) {
-  line.setAttribute('gradientTransform', 'translate(' + (phase * period).toFixed(2) + ' 0)')
-}
-
 // A cena 3D pode estar fora de quadro ou nem existir na página atual.
 function paint(now: number) {
   spectrumPhase(now)
   const dialog = document.querySelector('dialog[open]')
-  visible.forEach((period, line) => {
-    if (!dialog || dialog.contains(line)) position(line, period)
+  visible.forEach((element, draw) => {
+    if (!dialog || dialog.contains(element)) draw(phase)
   })
   frame = requestAnimationFrame(paint)
 }
@@ -45,17 +42,17 @@ export function setSpectrumMotion(enabled: boolean) {
   schedule()
 }
 
-export function connectSpectrum(line: SVGLinearGradientElement, period: number) {
-  position(line, period)
+export function connectSpectrum(element: Element, draw: Paint) {
+  draw(phase)
   const observer = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && line.isConnected) visible.set(line, period)
-    else visible.delete(line)
+    if (entry.isIntersecting && element.isConnected) visible.set(draw, element)
+    else visible.delete(draw)
     schedule()
   })
-  observer.observe(line.ownerSVGElement!)
+  observer.observe(element)
   return () => {
     observer.disconnect()
-    visible.delete(line)
+    visible.delete(draw)
     schedule()
   }
 }

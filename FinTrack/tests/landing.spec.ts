@@ -43,25 +43,33 @@ test('o cartão acompanha o mouse fora da arte e cruza a borda sem salto', async
   expect(delta(inside, await normal(1430, 450))).toBeGreaterThan(0.14)
 })
 
-test('a linha RGB acompanha a luz do cartão e congela com movimento reduzido', async ({ page }) => {
+test('a logo e a linha RGB acompanham o cartão e pausam com movimento reduzido', async ({ page }) => {
   await page.addInitScript(withoutWebGL)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.clock.install()
   await page.goto('/')
   const light = page.locator('[data-renderer=fallback] canvas').first()
   const line = page.locator('.orbit-front linearGradient')
+  const brand = page.locator('.public-header .brand')
+  await expect(page.locator('.public-header .home')).toHaveAccessibleName('FinTrack')
+  await expect(brand).toHaveCSS('background-clip', 'text')
+  await expect(brand).toHaveCSS('background-image', /linear-gradient/)
   await expect(light).toBeAttached()
   await expect(page.locator('.orbit-front .rgb-stroke')).toHaveAttribute('mask', /^url\(#/)
   await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 60000)))
   const state = async () => ({
     card: await light.evaluate((el) => (el as HTMLCanvasElement).style.transform),
     line: await line.getAttribute('gradientTransform'),
+    name: await brand.evaluate((el) => getComputedStyle(el).backgroundPositionX),
+    symbol: await brand.evaluate((el) => getComputedStyle(el, '::before').backgroundPositionX),
   })
   const before = await state()
   await page.clock.runFor(320)
   const after = await state()
   expect(after.card).not.toEqual(before.card)
   expect(after.line).not.toEqual(before.line)
+  expect(after.name).not.toEqual(before.name)
+  expect(after.symbol).toEqual(after.name)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.locator('main')).toHaveAttribute('data-motion', 'off')
   await page.clock.runFor(160)

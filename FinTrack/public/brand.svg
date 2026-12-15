@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 57">
+  <defs>
+    <linearGradient id="rgb" x2="100%" y2="60%">
+      <stop stop-color="#047ac9"/>
+      <stop offset=".48" stop-color="#7339ee"/>
+      <stop offset="1" stop-color="#da218a"/>
+    </linearGradient>
+  </defs>
   <style>
-    path { fill: #6435bf }
-    @media (prefers-color-scheme: dark) { path { fill: #b69bff } }
+    @media (prefers-color-scheme: dark) {
+      stop:first-child { stop-color: #24dfff }
+      stop:nth-child(2) { stop-color: #b69bff }
+      stop:last-child { stop-color: #ff549f }
+    }
   </style>
-  <path d="M10 29C19 6 21 2 39 2H63C59 14 57 18 44 18H27C20 18 14 22 10 29ZM1 56C9 33 13 24 28 24H50C46 35 43 40 33 40H25C18 40 21 52 1 56Z"/>
+  <path fill="url(#rgb)" d="M10 29C19 6 21 2 39 2H63C59 14 57 18 44 18H27C20 18 14 22 10 29ZM1 56C9 33 13 24 28 24H50C46 35 43 40 33 40H25C18 40 21 52 1 56Z"/>
 </svg>

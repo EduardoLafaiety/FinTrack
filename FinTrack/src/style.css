@@ -167,15 +167,45 @@ td,
   gap: 10px;
 }
 .brand {
+  --logo-tint: white 20%;
+  --logo-period: 6.2em;
   display: inline-flex;
   gap: 0.18em;
+  padding-right: 0.07em;
+  margin-right: -0.07em;
   letter-spacing: -0.055em;
   font-weight: 860;
   font-size: clamp(1.85rem, 2.7vw, 3.5rem);
 }
-.brand > svg {
+.brand::before {
+  content: '';
+  flex: none;
   width: 1.17em;
   height: 1.05em;
+  mask: url('/brand.svg') center / contain no-repeat;
+  background-color: currentColor;
+}
+/* A mesma faixa passa pelo símbolo e pelas letras sem mover a marca. */
+@supports (background-clip: text) and (color: color-mix(in srgb, red, blue)) {
+  @media screen and (forced-colors: none) {
+    .brand,
+    .brand::before {
+      background-color: var(--primary);
+      background-image: linear-gradient(to right, var(--logo-colors));
+      background-size: var(--logo-period) 100%;
+      background-position-x: calc(var(--logo-phase, 0) * var(--logo-period));
+    }
+    .brand {
+      background-clip: text;
+      color: transparent;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .brand::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
 }
 .home {
   display: inline-flex;

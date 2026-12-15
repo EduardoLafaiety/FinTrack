@@ -72,25 +72,16 @@ body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spe
   }
 }
 
-.fan-card i {
-  position: absolute;
-  width: 14%;
-  aspect-ratio: 1;
-  left: 8%;
-  top: 36%;
-  mask: url('/brand.svg') center / contain no-repeat;
-  background: linear-gradient(135deg, #fffbe8 20%, #8e8373 38%, #f6f3ee 56%, #786e61 77%);
-}
-
-.fan-card :is(span, strong) {
+.fan-card :is(.brand, strong) {
   position: absolute;
   left: 8%;
-  color: #fbf8ef;
-  text-shadow: 0 1px 2px #12120e;
   font-family: var(--heading);
 }
 
-.fan-card span {
+.fan-card .brand {
+  --logo-tint: white 32%;
+  --logo-period: 5em;
+  filter: drop-shadow(0 1px 2px #0b091a);
   font-size: 5.5cqi;
   line-height: 1;
   font-weight: 850;
@@ -99,7 +90,16 @@ body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spe
   top: 10%;
 }
 
+.fan-card .brand::before {
+  position: absolute;
+  left: 0;
+  top: 1.95em;
+  width: 1.67em;
+  height: 1.67em;
+}
+
 .fan-card strong {
+  color: #fbf8ef;
   z-index: 1;
   text-shadow: 0 1px 2px #090a07, 0 0 4px #090a07;
   text-overflow: ellipsis;
