@@ -63,7 +63,7 @@ export function interpolate(a: Frame, b: Frame, t: number): Frame {
 export class Rig {
   camera = new PerspectiveCamera(22, 1, 10, 5000)
   card = new Object3D()
-  dollar = new Object3D()
+  bill = new Object3D()
   real = new Object3D()
   shine = 0
   sweep = -1
@@ -139,42 +139,43 @@ export class Rig {
       }
     }
 
-    const face = (
-      object: Object3D,
-      cx: number,
-      cy: number,
-      depth: number,
-      size: number,
-      roll: number,
-      tilt: number,
-    ) => {
+    // Coordenadas de tela em milésimos da largura e fração da altura.
+    const place = (object: Object3D, cx: number, cy: number, depth: number, size: number) => {
       const k = 1 - depth / focal
       object.position.set((cx - 500) * k, (0.5 - cy) * height * k, depth)
       object.scale.setScalar(size * k * 0.5)
-      object.lookAt(camera.position)
-      object.rotateZ(roll)
-      object.rotateY(tilt)
-      object.rotateZ(-roll * (object === this.real ? 0.925 : 1.31))
-      object.updateMatrixWorld()
     }
-    face(
-      this.dollar,
-      lerp(730 - hero * 30, 820, macro) + pointerX * 24 - trail * 52 + drift * 6,
-      lerp(0.78 + hero * 0.02, 0.55, macro) + pointerY * 0.022 + trail * 0.055 - pulse * 0.125 - drift * 0.018,
+    // A cédula ondula e sobe com o gesto, mantendo a face impressa orientada à câmera.
+    const sway = Math.sin(spin)
+    place(
+      this.bill,
+      lerp(690, 800, macro) + pointerX * 12 - trail * 42 + drift * 6,
+      lerp(0.765 + hero * 0.02, 0.54, macro) + pointerY * 0.012 - pulse * 0.086 - drift * 0.012,
       800,
-      lerp(322, 198, macro),
-      -0.61 - 0.34 * macro + pointerY * 0.15 + drift * 0.04,
-      -0.889 + pointerX * 0.29 + drift * 0.10 + spin + roll * 1.48,
+      lerp(Math.min(459 + hero * 14, height * 0.66), 304, macro),
     )
+    this.bill.rotation.set(
+      -0.22 + pointerY * 0.09 + sway * 0.32 + drift * 0.045,
+      0.16 + pointerX * 0.11 + pulse * 0.21 - Math.sin(roll) * 0.32,
+      lerp(0.20, 0.115, macro) + drift * 0.025 - sway * 0.085,
+      'ZXY',
+    )
+    this.bill.updateMatrixWorld()
     this.real.visible = hero > 0.01
-    face(
+    // Nas telas estreitas, deixe espaço para o sublinhado do título.
+    const narrow = clamp((560 - frame.width) / 130)
+    place(
       this.real,
       240 - pointerX * 20 + trail * 90,
-      0.148 - pointerY * 0.018 + drift * 0.015 + pulse * 0.032,
+      0.134 + 0.035 * narrow - pointerY * 0.015 + drift * 0.011 + pulse * 0.032,
       460,
-      234 * hero,
-      -0.57 - pointerX * 0.104,
-      -0.88 - pointerY * 0.27 - drift * 0.12 - spin - roll,
+      Math.min(234 - 10 * narrow, height * 0.3) * hero,
     )
+    const bank = -0.44 - pointerX * 0.104
+    this.real.lookAt(camera.position)
+    this.real.rotateZ(bank)
+    this.real.rotateY(-0.61 - pointerY * 0.24 - drift * 0.1 - spin - roll)
+    this.real.rotateZ(-bank * 1.13)
+    this.real.updateMatrixWorld()
   }
 }

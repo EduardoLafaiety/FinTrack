@@ -2,7 +2,7 @@
 
 **[Abrir a demonstração](https://eduardolafaiety.github.io/FinTrack/)** · [Ir direto ao painel](https://eduardolafaiety.github.io/FinTrack/#/app) · [Ver movimentações](https://eduardolafaiety.github.io/FinTrack/#/app/movimentacoes)
 
-**Seu dinheiro, sob controle.** Registre receitas, despesas e transferências entre contas próprias. Confira em reais quanto você tem, o que mudou no mês e o que ainda vai vencer. O FinTrack funciona sem conexão bancária. As moedas e o cartão são ilustrações. A aplicação não movimenta dinheiro.
+**Seu dinheiro, sob controle.** Registre receitas, despesas e transferências entre contas próprias. Confira em reais quanto você tem, o que mudou no mês e o que ainda vai vencer. A moeda de 1 real, a cédula de US$ 100 e o cartão são elementos visuais. O FinTrack funciona sem conexão bancária e não movimenta dinheiro.
 
 [Executar localmente](#iniciar-a-demonstração) · [Explorar em cinco minutos](#roteiro-de-exploração) · [Telas](#telas-e-navegação) · [Regras financeiras](#regras-financeiras) · [API](docs/api.md) · [Testes](#testes) · [Produção](#produção)
 
@@ -49,7 +49,8 @@ Para executar só a API, use `uv run --locked python -m server`. O frontend Reac
 
 ### Movimento e interações
 
-- Mova o cursor em qualquer ponto da janela, inclusive sobre os textos e botões, para inclinar o cartão e as moedas. Na abertura, no painel e em Movimentações, passe o cursor sobre o cartão para revelar o metal claro. Clique ou toque no cartão para girar a moeda. Pelo teclado, use Tab até o botão “Girar a moeda e iluminar o cartão” e pressione Enter.
+- Mova o cursor pela janela para inclinar a cena. Passe sobre o cartão para revelar o metal claro. Clique ou toque nele para girar a moeda de 1 real na capa ou movimentar a cédula de US$ 100 no painel e em **Movimentações**.
+- Pelo teclado, use Tab até o botão “Girar a moeda e iluminar o cartão” na capa ou “Movimentar a nota e iluminar o cartão” no painel e em **Movimentações**. Pressione Enter para ativar o efeito.
 - Abra a demo, passe por uma movimentação recente e observe o dia destacado no gráfico. Use as setas nos pontos da curva. Clique em **Ver todas** e volte pelo navegador para rever a transição em sentido inverso.
 - Em Contas, Categorias, Orçamentos e Recorrências, as peças e os mostradores também acompanham o cursor em toda a janela.
 - A [demonstração no GitHub Pages](https://eduardolafaiety.github.io/FinTrack/) inicia os efeitos 3D automaticamente, mesmo com movimento reduzido no sistema. A aplicação completa segue a preferência do sistema. Para pausar ou retomar as animações, use o menu da capa ou **Meu perfil → Reduzir movimento**. O FinTrack lembra sua escolha neste navegador.
@@ -89,9 +90,10 @@ O seletor de mês, a ação **Nova movimentação** e a navegação acompanham a
 
 ### Como a identidade acompanha os dados
 
-A abertura usa marfim e tinta oliva. No painel, o lima identifica a ação principal, a seleção e os pontos do gráfico. O [traço RGB](src/scene/RgbStroke.tsx) contorna a moeda e conecta o saldo ao cartão. As pontas se apagam gradualmente e as cores percorrem o mesmo ciclo de oito segundos da gravura. O F tem duas fitas inclinadas. Anton, Mona Sans, Bodoni Moda e os algarismos tabulares de Inter são servidos localmente.
+A abertura usa marfim e tinta oliva. No painel, o lima identifica a ação principal, a seleção e os pontos do gráfico. O [traço RGB](src/scene/RgbStroke.tsx) contorna a moeda na capa e conecta o saldo ao cartão no painel. As pontas se apagam gradualmente e as cores percorrem o mesmo ciclo de oito segundos da gravura. O F tem duas fitas inclinadas. Anton, Mona Sans, Bodoni Moda e os algarismos tabulares de Inter são servidos localmente.
 
-- A [cena compartilhada](src/scene/Studio.tsx) mede âncoras no HTML e interpola a última pose exibida até o próximo destino. Three.js projeta o ponteiro sobre a superfície do cartão. A [máscara de revelação](src/scene/finish.ts) acompanha as coordenadas da gravura e se dissipa em cerca de 800 ms. Geometria, materiais, relevos e ilustrações são gerados pelo projeto.
+- A [cena compartilhada](src/scene/Studio.tsx) mede âncoras no HTML e interpola a última pose exibida até o próximo destino. Three.js projeta o ponteiro sobre a superfície do cartão. A [máscara de revelação](src/scene/finish.ts) acompanha as coordenadas da gravura e se dissipa em cerca de 800 ms.
+- A [foto das duas faces da moeda de 1 real de 2013](src/scene/assets/real.jpg) é de [Awmcphee, via Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brazil_R%2401_2013.jpg), sob CC0 1.0. A [imagem da cédula de US$ 100](src/scene/assets/usd-100.jpg) vem do [U.S. Currency Education Program](https://www.uscurrency.gov/denominations/100) e mantém a marca **SPECIMEN**.
 - A renderização pausa fora de quadro. Sem WebGL 2, a [projeção em CSS e Canvas](src/scene/fallback.ts) preserva a composição. No toque, só **Explorar 3D** captura o gesto. Use **Sair do 3D** para voltar à rolagem normal. O modo de movimento reduzido desativa a inclinação e as viagens da câmera.
 - Os números são texto e aparecem com o valor final. Em Relatórios, use Tab e Enter para abrir os lançamentos de uma data ou consulte **Ver saldos em tabela**. Iniciais e visibilidade ficam salvas por perfil neste navegador. Ocultar valores protege a leitura casual da tela. Editores e arquivos exportados continuam oferecendo acesso aos dados.
 - O leque de Contas, a moeda de Categorias e a régua dos Orçamentos são [componentes locais](src/manage/Metal.tsx). As transições de página usam a API View Transitions quando disponível. O acesso direto a uma URL funciona sem animação.

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { viewportPointer } from '../pointer'
+import { loadCurrency, type Currency } from './currency'
 import { buildFallback } from './fallback'
 import { Finish } from './finish'
 import { syncSpectrum } from './spectrum'
@@ -32,8 +33,15 @@ function mount(host: HTMLDivElement) {
   }
   const base = shade('left:-2%;width:101%;height:20%'),
     contact = shade('left:0;width:43%;height:11%'),
-    dollar = shade('height:14%'),
+    bill = shade('height:13%'),
     real = shade('left:12%;width:26%;top:23%;height:11%')
+  let currency: Currency | undefined
+  let disposed = false
+  loadCurrency().then((value) => {
+    if (disposed) return
+    currency = value
+    wake()
+  })
   let finish: Finish | undefined
   let engine: ReturnType<typeof buildFallback> | ReturnType<typeof buildWebGL> | undefined
   let options: StudioOptions = { mode: 'none', motion: false, explore: false }
@@ -131,7 +139,7 @@ function mount(host: HTMLDivElement) {
 
   function draw(now: number) {
     frame = 0
-    if (document.hidden || options.mode === 'none') {
+    if (document.hidden || options.mode === 'none' || !currency) {
       host.hidden = true
       return
     }
@@ -207,12 +215,12 @@ function mount(host: HTMLDivElement) {
     base.style.top = 80 + macro * 3 + drift * 0.45 + '%'
     base.style.opacity = String(1 - macro * 0.4 - pulse * 0.25 - drift * 0.08)
     contact.style.top = 84 + macro * 4 + '%'
-    dollar.style.left = 51 + macro * 15 + '%'
-    dollar.style.width = 40 - macro * 9 + pulse * 5 + '%'
-    dollar.style.opacity = String(1 - 0.7 * pulse)
-    dollar.style.top = 91 - macro * 7 + '%'
-    real.style.opacity = String(hero)
-    finish ??= new Finish()
+    bill.style.left = 44 + macro * 19 + '%'
+    bill.style.width = 50 - macro * 15 + pulse * 4 + '%'
+    bill.style.opacity = String(currency.bill ? 0.8 - 0.6 * pulse : 0)
+    bill.style.top = 89 - macro * 5 + '%'
+    real.style.opacity = String(currency.coin ? hero : 0)
+    finish ??= new Finish(currency)
     engine ??= initialize(finish)
     // A faixa RGB usa o relógio da cena, inclusive na pausa e ao sair da tela.
     const flowing = active && amount < 1
@@ -319,6 +327,7 @@ function mount(host: HTMLDivElement) {
       find()
     },
     dispose() {
+      disposed = true
       cancelAnimationFrame(frame)
       observer.disconnect()
       resize.disconnect()

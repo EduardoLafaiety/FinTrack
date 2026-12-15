@@ -1,4 +1,5 @@
-import { cardH, cardW, cardSurface, coinSurface, surface } from './engraving'
+import type { Currency } from './currency'
+import { cardH, cardW, cardSurface, surface } from './engraving'
 
 export interface UV {
   x: number
@@ -9,14 +10,14 @@ export interface UV {
 export class Finish {
   graphite = cardSurface(false)
   platinum = cardSurface(true)
-  dollar = coinSurface(false)
-  real = coinSurface(true)
   mask = surface(384, 224)
   phase = 0
   fade = 0
   version = 0
   private last?: UV
   private halo?: CanvasRenderingContext2D
+
+  constructor(readonly currency: Currency) {}
 
   stamp(hit: UV | undefined, dt: number) {
     if (!hit && !this.fade) return

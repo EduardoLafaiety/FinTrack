@@ -1,16 +1,17 @@
 import {
   BufferGeometry,
-  CanvasTexture,
   CircleGeometry,
   DoubleSide,
   Float32BufferAttribute,
   LinearFilter,
   Matrix4,
   Mesh,
+  PlaneGeometry,
   Raycaster,
   RepeatWrapping,
   Scene,
   ShaderMaterial,
+  Texture,
   Vector2,
   WebGLRenderer,
   type Object3D,
@@ -18,6 +19,7 @@ import {
 import { cardW, cardH, cardDepth, radius, rgbTexture } from './engraving'
 import type { Finish } from './finish'
 import type { Rig } from './layout'
+import { bend, halfHeight } from './paper'
 
 const vertexShader = `
 varying vec2 surface;
@@ -71,7 +73,7 @@ void main() {
     base+=light*(1.-base)*(.97-.7*etching*(1.-reveal));
   #else
     float s=x-.26*y-shift*1.4;
-    base*=.91+.15*sin(6.*(x+y));
+    base=base*(1.+.11*sin(6.*(x+y)))+vec3(.055,.053,.04);
     base+=vec3(1.,.95,.86)*(.135*glint(s-.26,.006)+.11*glint(s-.91,.009));
   #endif
   float line=x-.24*y-sweep;
@@ -79,6 +81,32 @@ void main() {
   base+=vec3(1.,.98,.82)*sparkle*(1.-base*.66);
   gl_FragColor=vec4(base,1.);
 }`
+
+const paperShader = `
+varying vec2 surface;
+varying vec3 facing;
+uniform sampler2D printMap;
+void main() {
+  vec3 n=normalize(facing);
+  vec3 light=normalize(vec3(-.78,.66,1.));
+  float diffuse=max(dot(n,light),0.);
+  vec3 ink=texture2D(printMap,surface).rgb;
+  float edge=min(min(surface.x,1.-surface.x),min(surface.y,1.-surface.y)*.42857);
+  vec3 paper=ink*(.71+.44*diffuse)+vec3(.048,.044,.03)*diffuse;
+  gl_FragColor=vec4(mix(paper*0.6,paper,smoothstep(0.,.003,edge)),1.);
+}`
+
+function banknote() {
+  const sheet = new PlaneGeometry(2, 2 * halfHeight, 64, 8)
+  const vertices = sheet.attributes.position
+  for (let i = 0; i < vertices.count; i++) {
+    const x = vertices.getX(i)
+    const { y, z } = bend(x, vertices.getY(i))
+    vertices.setXYZ(i, x, y, z)
+  }
+  sheet.computeVertexNormals()
+  return sheet
+}
 
 // Luzes alongadas acompanham o chanfro e as ranhuras nas bordas.
 const rimShader = `
@@ -107,9 +135,7 @@ void main(){
     intensity=mix(intensity,.91+.21*intensity,channel);
   #else
     intensity+=.27*n.z+.16*sin(t*220.);
-    #ifdef GOLD
-      metal=vec3(1.,.696,.257);
-    #endif
+    metal=vec3(1.,.743,.415);
     intensity*=mix(1.,.43+.6*smoothstep(-.12,.62,cos(surface.x*1005.31)),smoothstep(.12,.24,p)*(1.-smoothstep(.86,.94,p)));
   #endif
   gl_FragColor=vec4(metal*max(.12,intensity),1.);
@@ -217,8 +243,9 @@ export function buildWebGL(
   const reveal = { value: 0 }
   const phase = { value: 0 }
 
-  function texture(image: HTMLCanvasElement) {
-    const map = new CanvasTexture(image)
+  function texture(image: HTMLCanvasElement | HTMLImageElement) {
+    const map = new Texture(image)
+    map.needsUpdate = true
     map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
     resources.push(map)
     return map
@@ -232,10 +259,11 @@ export function buildWebGL(
   rgbStrip.value.wrapS = RepeatWrapping
   const shape = cardOutline()
 
-  function mount(group: Object3D, print: HTMLCanvasElement, card = false, gold = false) {
+  function mount(group: Object3D, print: HTMLCanvasElement, reverse?: HTMLCanvasElement) {
+    const card = group === rig.card
     const printMap = texture(print)
     printMap.premultiplyAlpha = card
-    const defines = card ? { CARD: 1 } : gold ? { GOLD: 1 } : {}
+    const defines = card ? { CARD: 1 } : {}
     const surface = new ShaderMaterial({
       vertexShader,
       fragmentShader: surfaceShader,
@@ -261,7 +289,13 @@ export function buildWebGL(
     const front = card ? cardFront(shape) : new CircleGeometry(0.967, 160)
     const sides = edge(card ? shape : null)
     const face = new Mesh(front, surface)
-    const back = new Mesh(front, surface)
+    const backMaterial = reverse ? new ShaderMaterial({
+      vertexShader,
+      fragmentShader: surfaceShader,
+      uniforms: { shift, sweep, printMap: { value: texture(reverse) } },
+    }) : surface
+    if (reverse) resources.push(backMaterial)
+    const back = new Mesh(front, backMaterial)
     back.position.z = card ? -cardDepth : -0.151
     back.rotation.y = Math.PI
     resources.push(surface, rim, front, sides)
@@ -269,21 +303,33 @@ export function buildWebGL(
     scene.add(group)
     return face
   }
-  const card = mount(rig.card, art.graphite, true)
-  mount(rig.dollar, art.dollar)
-  mount(rig.real, art.real, false, true)
+  const card = mount(rig.card, art.graphite)
+  const { coin, bill } = art.currency
+  if (coin) mount(rig.real, coin.front, coin.back)
+  if (bill) {
+    const paper = new ShaderMaterial({
+      vertexShader,
+      fragmentShader: paperShader,
+      uniforms: { printMap: { value: texture(bill) } },
+    })
+    const sheet = banknote()
+    rig.bill.add(new Mesh(sheet, paper))
+    resources.push(sheet, paper)
+    scene.add(rig.bill)
+  }
   host.replaceChildren(canvas)
   host.dataset.renderer = 'webgl'
   canvas.style.cssText = 'width:100%;height:100%;display:block'
   const coarse = matchMedia('(pointer:coarse)')
   const lastCard = new Matrix4()
-  const lastDollar = new Matrix4()
+  const lastBill = new Matrix4()
+  const lastReal = new Matrix4()
   let w = 0,
     h = 0
   return {
     hit(x: number, y: number) {
       raycaster.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), rig.camera)
-      const intersect = raycaster.intersectObjects([card, rig.dollar, rig.real], true)[0]
+      const intersect = raycaster.intersectObjects([card, rig.bill, rig.real], true)[0]
       return intersect?.object === card ? intersect.uv : undefined
     },
     render(amount: number, width: number, height: number, moving: boolean) {
@@ -302,13 +348,15 @@ export function buildWebGL(
         sweep.value === rig.sweep &&
         reveal.value === amount &&
         lastCard.equals(rig.card.matrixWorld) &&
-        lastDollar.equals(rig.dollar.matrixWorld)
+        lastBill.equals(rig.bill.matrixWorld) &&
+        lastReal.equals(rig.real.matrixWorld)
       ) {
         // A página pode ter apenas deslocado a âncora. O quadro pronto continua válido.
         return
       }
       lastCard.copy(rig.card.matrixWorld)
-      lastDollar.copy(rig.dollar.matrixWorld)
+      lastBill.copy(rig.bill.matrixWorld)
+      lastReal.copy(rig.real.matrixWorld)
       shift.value = rig.shine
       phase.value = art.phase
       sweep.value = rig.sweep
@@ -322,7 +370,7 @@ export function buildWebGL(
     dispose() {
       for (const item of resources) item.dispose()
       renderer.dispose()
-      for (const obj of [rig.card, rig.dollar, rig.real]) obj.clear()
+      for (const obj of [rig.card, rig.bill, rig.real]) obj.clear()
       canvas.remove()
     },
   }

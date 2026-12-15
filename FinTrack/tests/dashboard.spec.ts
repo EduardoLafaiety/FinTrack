@@ -80,7 +80,7 @@ test('trocas rápidas mantêm a última rota e os pontos do gráfico abrem a dat
 })
 
 test('movimento do cartão, navegação por data e preferência de animações', async ({ demo: page }) => {
-  const spin = page.getByRole('button', { name: 'Girar a moeda e iluminar o cartão' })
+  const spin = page.getByRole('button', { name: 'Movimentar a nota e iluminar o cartão' })
   await expect(spin).toBeVisible()
   await spin.press('Enter')
   const recent = page.locator('.latest .entry-row').filter({ hasText: 'Projeto freelance' })
@@ -119,9 +119,16 @@ test('a capa e o painel dispensam botões de efeitos e preservam a preferência 
   const art = page.locator('.opening-art')
   const objects = page.locator('[data-renderer=fallback] > div > div')
   const card = objects.first()
-  const coin = objects.last()
+  const faces = objects.nth(1).locator('canvas')
+  const bill = objects.last()
   await expect(art).toBeDisabled()
   await expect(card).toHaveCSS('transform', /^matrix3d/)
+  await expect(faces).toHaveCount(2)
+  await expect(bill.locator('canvas')).toBeVisible()
+  expect(await faces.evaluateAll((els) => {
+    const [front, back] = els as HTMLCanvasElement[]
+    return front.toDataURL() !== back.toDataURL()
+  })).toBe(true)
   const resting = await card.evaluate((el) => getComputedStyle(el).transform)
   const controls = page.getByRole('button', { name: /efeitos 3D/i })
   await expect(controls).toHaveCount(0)
@@ -132,9 +139,9 @@ test('a capa e o painel dispensam botões de efeitos e preservam a preferência 
   await expect(art).toBeEnabled()
   await art.hover({ position: { x: 30, y: 50 } })
   await expect(card).not.toHaveCSS('transform', resting)
-  const beforeClick = await coin.evaluate((el) => getComputedStyle(el).transform)
+  const beforeClick = await bill.evaluate((el) => getComputedStyle(el).transform)
   await art.click()
-  await expect(coin).not.toHaveCSS('transform', beforeClick)
+  await expect(bill).not.toHaveCSS('transform', beforeClick)
 
   const response = page.waitForResponse('**/api/auth/demo')
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()

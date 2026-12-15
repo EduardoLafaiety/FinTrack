@@ -12,17 +12,17 @@
   aspect-ratio: 1.36;
   pointer-events: none;
 }
-.spin-coin {
+.animate-bill {
   position: absolute;
   inset: 0 0 0 3%;
   pointer-events: auto;
   z-index: 1;
   touch-action: pan-y pinch-zoom;
 }
-html[data-motion='off'] .spin-coin {
+html[data-motion='off'] .animate-bill {
   display: none;
 }
-.spin-coin:focus-visible {
+.animate-bill:focus-visible {
   outline: 2px solid var(--signature);
   outline-offset: -3px;
 }

@@ -41,7 +41,7 @@ export function BandArt({ compact = false }: { compact?: boolean }) {
     <>
       <div className="band-object" data-studio="">
         <Contours />
-        <button type="button" className="spin-coin" aria-label="Girar a moeda e iluminar o cartão" />
+        <button type="button" className="animate-bill" aria-label="Movimentar a nota e iluminar o cartão" />
       </div>
       <svg
         className="ink-stroke band-stroke"

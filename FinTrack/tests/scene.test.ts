@@ -3,6 +3,33 @@ import { test } from 'node:test'
 import { Vector3 } from 'three'
 import { cardDepth, cardH, cardW } from '../src/scene/engraving'
 import { padding, Rig } from '../src/scene/layout'
+import { bend, halfHeight } from '../src/scene/paper'
+
+test('as bordas da cédula ficam visíveis durante o gesto na capa, no painel e no extrato', () => {
+  const rig = new Rig()
+  for (const [width, height, hero, macro] of [
+    [906, 744, 1, 0], [375, 309, 1, 0], [411, 270, 1, 0],
+    [418, 307, 0, 0], [756, 196, 0, 1], [172, 81, 0, 1],
+  ]) {
+    const frame = { x: 0, y: 0, width, height, hero, macro, trail: 0, scroll: 0 }
+    for (const pointer of [-1, 1]) {
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16
+        rig.setFrame(frame, pointer, -pointer, {
+          drift: pointer, pulse: 4 * t * (1 - t), spin: t * (2 - t) * Math.PI * 2, glint: -1,
+        })
+        for (let j = -16; j <= 16; j++) {
+          for (const edge of [-halfHeight, halfHeight]) {
+            const x = j / 16
+            const { y, z } = bend(x, edge)
+            const pt = new Vector3(x, y, z).applyMatrix4(rig.bill.matrixWorld).project(rig.camera)
+            assert.ok(Math.max(Math.abs(pt.x), Math.abs(pt.y)) * padding < 1, JSON.stringify(frame))
+          }
+        }
+      }
+    }
+  }
+})
 
 test('o cartão preserva a margem do título e do menu nos quatro cantos da janela', () => {
   const rig = new Rig()
