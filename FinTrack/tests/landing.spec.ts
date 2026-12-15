@@ -2,6 +2,25 @@ import { expect, test } from '@playwright/test'
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
+test('as três notas terminam a entrada mesmo ao parar no início da seção', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  const notes = page.locator('.feature-notes article')
+  await notes.first().evaluate((element) => {
+    window.scrollBy({ top: element.getBoundingClientRect().top - innerHeight + 115, behavior: 'instant' })
+  })
+  await expect(page.locator('.feature-notes article[data-in-view]')).toHaveCount(3)
+  const position = await page.evaluate(() => scrollY)
+  for (const note of await notes.all()) {
+    await expect(note).toHaveCSS('clip-path', 'none')
+    await expect(note.locator('h3')).toHaveCSS('opacity', '1')
+    await expect(note.locator('p')).toHaveCSS('opacity', '1')
+    expect(await note.evaluate((element) => getComputedStyle(element, '::after').content)).toBe('none')
+  }
+  expect(await page.evaluate(() => scrollY)).toBe(position)
+})
+
 test('o menu tem prévias, saída por Esc e uma simulação reversível de R$ 50', async ({ page }) => {
   await page.goto('/')
   const open = page.getByRole('button', { name: 'Abrir menu' })
@@ -29,14 +48,18 @@ test('o menu tem prévias, saída por Esc e uma simulação reversível de R$ 50
   await expect(page.getByText(/O FinTrack não envia dinheiro/)).toBeVisible()
 })
 
-test('o teclado alterna a gravura e permite pausar o movimento na apresentação', async ({ page }) => {
+test('a capa sem a faixa inferior mantém o cartão e a pausa acessíveis pelo teclado', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('[data-renderer]')).toBeVisible()
-  const reveal = page.locator('.reveal')
-  await reveal.press('Enter')
-  await expect(reveal).toHaveAttribute('aria-pressed', 'true')
-  await reveal.press('Space')
-  await expect(reveal).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByText('Role para explorar', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^(Revelar|Ocultar)$/i })).toHaveCount(0)
+  const card = page.getByRole('button', { name: 'Girar a moeda e iluminar o cartão' })
+  await page.getByRole('button', { name: 'Entrar', exact: true }).focus()
+  await page.keyboard.press('Tab')
+  await expect(card).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Space')
+  await expect(card).toBeFocused()
   await page.getByRole('button', { name: 'Abrir menu' }).click()
   await page.getByRole('button', { name: 'Pausar animações' }).press('Enter')
   await page.reload()
@@ -76,8 +99,8 @@ test('o toque só captura o giro no modo explícito e a página continua acessí
     await expect(object).toHaveCSS('touch-action', 'auto')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(page.locator('main')).toHaveAttribute('data-motion', 'off')
-    await page.getByRole('button', { name: 'Revelar' }).tap()
-    await expect(page.locator('.reveal')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: /^(Revelar|Ocultar)$/i })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible()
     await page.locator('header').getByRole('link', { name: 'Entrar' }).tap()
     await expect(page.getByRole('button', { name: 'Explorar demo' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)

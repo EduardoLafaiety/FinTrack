@@ -14,7 +14,7 @@ import {
   WebGLRenderer,
   type Object3D,
 } from 'three'
-import { cardW, cardH, radius } from './engraving'
+import { cardW, cardH, cardDepth, radius } from './engraving'
 import type { Finish } from './finish'
 import type { Rig } from './layout'
 
@@ -55,7 +55,7 @@ void main() {
     vec2 refracted=surface+grad*vec2(.12,.17)*(1.-reveal);
     vec3 platinum=texture2D(silver,refracted).rgb;
     base=mix(base,platinum,mix(smoothstep(.18,.48,field),1.,reveal));
-    vec3 foil=mix(vec3(.86,1.,.15),vec3(1.,.5,.72),.5+.5*sin(18.*x-7.*y));
+    vec3 foil=mix(vec3(.86,1.,.15),vec3(.28,.95,.36),.5+.5*sin(18.*x-7.*y));
     base+=foil*edge*.67;
     float s=x-y*.115-shift;
     float sheen=.235*glint(s-.648,.005) + .1*glint(s-.64,.00028) + .23*glint(s+.02,.0028);
@@ -141,7 +141,7 @@ function edge(card: Vector2[] | null) {
         [3.35, -4],
         [3.35, -10],
         [2.6, -12],
-        [0, -13.5],
+        [0, -cardDepth],
       ]
     : [
         [0.965, 0],
@@ -242,7 +242,7 @@ export function buildWebGL(
     const sides = edge(card ? shape : null)
     const face = new Mesh(front, surface)
     const back = new Mesh(front, surface)
-    back.position.z = card ? -13.5 : -0.151
+    back.position.z = card ? -cardDepth : -0.151
     back.rotation.y = Math.PI
     resources.push(surface, rim, front, sides)
     group.add(face, new Mesh(sides, rim), back)

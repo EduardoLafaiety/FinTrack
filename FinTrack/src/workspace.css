@@ -683,7 +683,7 @@
 }
 :root[data-motion='on'] .band-stroke path {
   animation: sign 1.1s cubic-bezier(.3,.04,.16,1) .08s both;
-  filter: drop-shadow(0 0 4px #ff559944);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--signature) 32%, transparent));
 }
 .workspace[data-motion='on'] .quick {
   overflow: hidden;

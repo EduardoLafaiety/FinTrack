@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, Eye, EyeOff, Menu, Plus, X } from 'lucide-react'
+import { ArrowUpRight, Menu, Plus, X } from 'lucide-react'
 import type { User } from '../shared/types'
 import type { Settings } from './motion'
 import { Brand, money } from './ui'
@@ -121,7 +121,7 @@ function MenuPublic({
           {__PAGES__ ? 'GitHub' : 'Entrar'}
         </a>
         <a className="btn primary" href={routeHref(__PAGES__ ? '/entrar' : '/cadastro')}>
-          {__PAGES__ ? 'Como usar' : 'Criar conta'}
+          {__PAGES__ ? 'Como Usar' : 'Criar conta'}
         </a>
         <button className="link" onClick={() => settings.setMotion(!settings.motion)}>
           {settings.motion ? 'Pausar animações' : 'Retomar animações'}
@@ -184,10 +184,8 @@ interface Props {
   settings: Settings
   explore: boolean
   toggleExplore: () => void
-  revealed: boolean
-  onReveal: () => void
 }
-export function Landing({ done, user, settings, explore, toggleExplore, revealed, onReveal }: Props) {
+export function Landing({ done, user, settings, explore, toggleExplore }: Props) {
   const [menu, setMenu] = useState(false)
   const page = useRef<HTMLElement>(null)
   const { motion } = settings
@@ -201,35 +199,54 @@ export function Landing({ done, user, settings, explore, toggleExplore, revealed
     const opening = root.querySelector<HTMLElement>('.opening')!
     const targets = Array.from(
       root.querySelectorAll<HTMLElement>(
-        '.features h2, .feature-notes article, .preview > div, .questions h2, .questions details',
+        '.features h2, .preview > div, .questions h2, .questions details',
       ),
     )
-    let frame = 0
-    const measure = () => {
+    // A rolagem dispara a entrada. A animação termina mesmo com a roda parada.
+    const notes = root.querySelectorAll<HTMLElement>('.feature-notes article')
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) entry.target.setAttribute('data-in-view', '')
+        else if (entry.boundingClientRect.top >= innerHeight) entry.target.removeAttribute('data-in-view')
+      }
+    })
+    notes.forEach((note) => observer.observe(note))
+
+    let frame = 0, previous = 0
+    let travel = Math.min(1, Math.max(0, scrollY / (opening.clientHeight * 0.82)))
+    const measure = (now: number) => {
       frame = 0
-      // Os recortes dependem da posição de cada item, inclusive nas colunas empilhadas.
       const height = window.innerHeight
-      const t = Math.min(1, Math.max(0, window.scrollY / (opening.clientHeight * 0.78)))
+      const goal = Math.min(1, Math.max(0, scrollY / (opening.clientHeight * 0.82)))
+      // Um único progresso para a câmera e o fundo, sem alterar a rolagem nativa.
+      const dt = previous ? Math.min(48, now - previous) : 16
+      previous = now
+      travel += (goal - travel) * (1 - Math.exp(-dt / 72))
+      if (Math.abs(goal - travel) < 0.0005) travel = goal
       const remaining = Math.max(0, root.getBoundingClientRect().bottom - height)
       const positions = targets.map((item) => item.getBoundingClientRect().top)
-      root.style.setProperty('--scroll', String(t))
+      root.style.setProperty('--scroll', String(travel))
       targets.forEach((item, index) => {
         const visible = height - positions[index]
         const track = Math.max(1, Math.min(height * 0.3, visible + remaining))
         const progress = Math.min(1, Math.max(0, visible / track))
         item.style.setProperty('--enter', String(progress))
       })
+      if (travel !== goal) frame = requestAnimationFrame(measure)
+      else previous = 0
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure)
     }
-    measure()
+    measure(performance.now())
     const size = new ResizeObserver(schedule)
     size.observe(root)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     return () => {
       cancelAnimationFrame(frame)
+      observer.disconnect()
+      notes.forEach((note) => note.removeAttribute('data-in-view'))
       size.disconnect()
       root.style.removeProperty('--scroll')
       targets.forEach((item) => item.style.removeProperty('--enter'))
@@ -240,6 +257,15 @@ export function Landing({ done, user, settings, explore, toggleExplore, revealed
   return (
     <main className="landing" tabIndex={-1} ref={page} data-motion={motion ? 'on' : 'off'}>
       <div className="opening" id="topo">
+        <svg className="opening-wave" viewBox="0 0 1600 320" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 292C660 292 780 40 1600 40V320H0Z" fill="var(--olive)" />
+          <g fill="none" stroke="currentColor">
+            {Array.from({ length: 13 }, (_, index) => (
+              <path key={index} d={`M0 ${292 + index * 2} C660 ${292 + index * 2} 780 ${40 + index * 17} 1600 ${40 + index * 17}`} />
+            ))}
+          </g>
+          <path d="M0 292C660 292 780 40 1600 40" fill="none" stroke="var(--signature)" strokeWidth="3" />
+        </svg>
         <div className="opening-grid">
           <header className="public-header">
             <a href="#topo" className="home">
@@ -249,7 +275,7 @@ export function Landing({ done, user, settings, explore, toggleExplore, revealed
               {__PAGES__ ? 'GitHub' : 'Entrar'} <ArrowUpRight />
             </a>
             <a href={routeHref(__PAGES__ ? '/entrar' : '/cadastro')} className="btn primary">
-              {__PAGES__ ? 'Como usar' : 'Criar conta'}
+              {__PAGES__ ? 'Como Usar' : 'Criar conta'}
             </a>
             <button
               className="square"
@@ -296,22 +322,9 @@ export function Landing({ done, user, settings, explore, toggleExplore, revealed
             <path pathLength="1" d="M293 599 C143 616 106 609 180 592 S341 572 431 578 S518 581 541 564 C606 516 590 326 697 262" />
             <path pathLength="1" d="M600 233 C557 311 851 199 859 172 C865 158 844 158 822 160" />
           </svg>
-          <div className="cover-footer">
-            <a href="#recursos" className="eyebrow scroll-link">
-              Role para explorar <ArrowDown />
-            </a>
-            <button
-              hidden={!motion}
-              className="eyebrow explore"
-              onClick={toggleExplore}
-              aria-pressed={explore}
-            >
-              {explore ? 'Sair do 3D' : 'Explorar 3D'}
-            </button>
-            <button className="eyebrow reveal" onClick={onReveal} aria-pressed={revealed}>
-              {revealed ? 'Ocultar' : 'Revelar'} {revealed ? <EyeOff /> : <Eye />}
-            </button>
-          </div>
+          <button hidden={!motion} className="eyebrow explore" onClick={toggleExplore} aria-pressed={explore}>
+            {explore ? 'Sair do 3D' : 'Explorar 3D'}
+          </button>
         </div>
       </div>
       <section id="recursos" className="features intro-section">
@@ -364,11 +377,11 @@ export function Landing({ done, user, settings, explore, toggleExplore, revealed
         <a href="#topo">
           <Brand />
         </a>
-          <a href={routeHref(__PAGES__ ? '/entrar' : '/cadastro')} className="btn primary">
-            {__PAGES__ ? 'Como usar' : 'Criar conta'}
+        <a href={routeHref(__PAGES__ ? '/entrar' : '/cadastro')} className="btn primary">
+          {__PAGES__ ? 'Como Usar' : 'Criar conta'}
         </a>
-          <a href={__PAGES__ ? repository : routeHref('/entrar')} className="link">
-            {__PAGES__ ? 'GitHub' : 'Entrar'} <ArrowUpRight />
+        <a href={__PAGES__ ? repository : routeHref('/entrar')} className="link">
+          {__PAGES__ ? 'GitHub' : 'Entrar'} <ArrowUpRight />
         </a>
       </footer>
       {menu && <MenuPublic user={user} settings={settings} close={() => setMenu(false)} />}

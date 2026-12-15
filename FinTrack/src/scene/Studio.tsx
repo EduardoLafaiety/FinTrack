@@ -34,7 +34,7 @@ function mount(host: HTMLDivElement) {
     real = shade('left:12%;width:26%;top:23%;height:11%')
   let finish: Finish | undefined
   let engine: ReturnType<typeof buildFallback> | ReturnType<typeof buildWebGL> | undefined
-  let options: StudioOptions = { mode: 'none', motion: false, revealed: false, explore: false }
+  let options: StudioOptions = { mode: 'none', motion: false, explore: false }
   let frame = 0,
     previous = 0,
     start = 0,
@@ -66,7 +66,7 @@ function mount(host: HTMLDivElement) {
   // Aciona a mesma coreografia por clique, toque e ativação do botão pelo teclado.
   function play(event: Event) {
     const item = event.target instanceof Element ? event.target : null
-    if (item?.closest('[data-studio], .reveal') && !document.querySelector('dialog[open]')) glint(true)
+    if (item?.closest('[data-studio]') && !document.querySelector('dialog[open]')) glint(true)
   }
 
   function highlight(event: Event) {
@@ -153,7 +153,8 @@ function mount(host: HTMLDivElement) {
     // impede que o objeto pule a maior parte da curva quando a GPU volta a responder.
     else if (from && dt > 0.09) start += Math.min(100, dt * 1000 - 90)
     const elapsed = duration && from && options.motion && !modals ? clamp((now - start) / duration) : 1
-    if (elapsed === 1 && (target.y + target.height < 0 || target.y > innerHeight)) {
+    const bleed = target.height * margin
+    if (elapsed === 1 && (target.y + target.height + bleed < 0 || target.y - bleed > innerHeight)) {
       host.hidden = true
       return
     }
@@ -178,15 +179,15 @@ function mount(host: HTMLDivElement) {
     const ease = active ? 1 - Math.exp(-Math.min(dt, 0.06) * 13) : 1
     x += ((active ? targetX : 0) - x) * ease
     y += ((active ? targetY : 0) - y) * ease
-    const reveal = options.revealed && options.mode === 'landing' ? 1 : 0
+    const reveal = active ? clamp((current.scroll - 0.14) / 0.55) : 0
     amount += (reveal - amount) * ease
     if (Math.abs(amount - reveal) < 0.001) amount = reveal
     // Um giro finito. O arco da moeda é parabólico, a rotação desacelera ao pousar.
     const turn = active ? clamp((now - turnStart) / turnDuration) : 1
     const light = active ? clamp((now - lightStart) / 750) : 1
-    const floating = active && options.mode === 'landing' && current.scroll < 1
-    const breathing = active && (floating || now < breatheUntil)
-    const weight = floating ? 1.32 * (1 - current.scroll) : clamp((breatheUntil - now) / 1300)
+    const landing = options.mode === 'landing'
+    const breathing = active && (landing ? current.scroll < 1 : now < breatheUntil)
+    const weight = landing ? 1.32 * (1 - current.scroll) : clamp((breatheUntil - now) / 1300)
     const drift = breathing ? Math.sin(now * 0.0018) * weight : 0
     const pulse = 4 * turn * (1 - turn)
     rig.setFrame(active ? current : { ...current, scroll: 0 }, x, y, {
@@ -270,8 +271,8 @@ function mount(host: HTMLDivElement) {
 
   function scroll() {
     release()
-    scrollingUntil = performance.now() + 120
-    wake(300)
+    scrollingUntil = performance.now() + (options.mode === 'landing' ? 420 : 120)
+    wake(options.mode === 'landing' ? 620 : 300)
   }
   function change() {
     wake()
@@ -332,7 +333,7 @@ function mount(host: HTMLDivElement) {
   }
 }
 
-export function Studio({ mode, motion, explore, revealed }: StudioOptions) {
+export function Studio({ mode, motion, explore }: StudioOptions) {
   const ref = useRef<HTMLDivElement>(null)
   const controller = useRef<ReturnType<typeof mount> | null>(null)
   useLayoutEffect(() => {
@@ -345,8 +346,8 @@ export function Studio({ mode, motion, explore, revealed }: StudioOptions) {
     }
   }, [])
   useLayoutEffect(
-    () => controller.current?.update({ mode, motion, explore, revealed }),
-    [mode, motion, explore, revealed],
+    () => controller.current?.update({ mode, motion, explore }),
+    [mode, motion, explore],
   )
   return (
     <div

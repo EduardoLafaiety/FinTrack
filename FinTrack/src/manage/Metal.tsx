@@ -29,7 +29,7 @@ export function Ink() {
     >
       <path
         d="M127 23 Q-8 42 8 23 C46 1 309 -3 415 23"
-        stroke="#FF5599"
+        stroke="var(--signature)"
         strokeWidth="3"
         strokeLinecap="round"
         pathLength="1"

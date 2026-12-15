@@ -10,7 +10,7 @@
 
 ## Experimentar no GitHub Pages
 
-Clique em **Explorar demo** para abrir o perfil fictício de Ana Lima. Passe o ponteiro sobre o cartão, selecione uma despesa no gráfico e observe como o extrato se ajusta à data escolhida. Em **Meu perfil**, use **Restaurar demonstração** para retornar aos dados iniciais.
+Clique em **Entrar** para abrir o perfil fictício de Ana Lima ou em **Como Usar** para ver as instruções. Passe o ponteiro sobre o cartão, selecione uma despesa no gráfico e observe como o extrato se ajusta à data escolhida. Em **Meu perfil**, use **Restaurar demonstração** para retornar aos dados iniciais.
 
 Use apenas informações fictícias. Nesta edição, os lançamentos ficam na sessão da aba do navegador. O site público não pede senha. Cadastro, autenticação e persistência em PostgreSQL estão disponíveis ao executar a aplicação completa.
 
@@ -28,7 +28,7 @@ npm run db:migrate
 npm run dev
 ```
 
-Abra [localhost:5173](http://localhost:5173) e clique em **Explorar demo**. A API cria uma cópia da [base de Ana Lima](prisma/fintrack-demo.json) na primeira visita. As próximas visitas no mesmo navegador reabrem esse espaço. Para recomeçar, use **Meu perfil → Restaurar demonstração → Restaurar**. Use apenas dados fictícios na demonstração.
+Abra [localhost:5173](http://localhost:5173) e clique em **Entrar** abaixo do slogan. Na tela de login ou cadastro, o botão **Explorar demo** abre a mesma demonstração. A API cria uma cópia da [base de Ana Lima](prisma/fintrack-demo.json) na primeira visita. As próximas visitas no mesmo navegador reabrem esse espaço. Para recomeçar, use **Meu perfil → Restaurar demonstração → Restaurar**. Use apenas dados fictícios na demonstração.
 
 **Para testar a partir do zero**, abra [Criar conta](http://localhost:5173/cadastro) com um e-mail de teste e uma senha de pelo menos oito caracteres. O primeiro acesso oferece categorias em português e um convite para cadastrar a primeira conta. [Entrar](http://localhost:5173/entrar) recupera esse perfil. Para voltar a uma sessão aberta pela apresentação, use **Menu → Meu painel**.
 
@@ -49,7 +49,7 @@ Abra [localhost:5173](http://localhost:5173) e clique em **Explorar demo**. A AP
 
 ### Dados de exemplo
 
-Na [apresentação](docs/screenshots/desktop/apresentacao.png), mova o ponteiro sobre o cartão ou acione **Revelar**. Role até **Registre uma despesa** e experimente R$ 50 em Alimentação. O gasto passa de R$ 480 para R$ 530 e o disponível cai de R$ 120 para R$ 70. Desfaça a despesa ou abra a demo. Essa prévia só existe na página pública.
+Na [apresentação](docs/screenshots/desktop/apresentacao.png), role até **Registre uma despesa** e experimente R$ 50 em Alimentação. O gasto passa de R$ 480 para R$ 530 e o disponível cai de R$ 120 para R$ 70. Desfaça a despesa ou abra a demo. Essa prévia só existe na página pública.
 
 Na demonstração, o relógio financeiro fica em **15 de dezembro de 2026**. Restaure a base entre os exercícios que alteram dados.
 
@@ -82,7 +82,7 @@ O seletor de mês, a ação **Nova movimentação** e a navegação acompanham a
 
 ### Como a identidade acompanha os dados
 
-A abertura usa marfim e tinta oliva. No painel, o lima identifica a ação principal, a seleção e os pontos do gráfico. O traço rosa conecta o saldo à ilustração. O F tem duas fitas inclinadas. Anton, Mona Sans, Bodoni Moda e os algarismos tabulares de Inter são servidos localmente.
+A abertura usa marfim e tinta oliva. No painel, o lima identifica a ação principal, a seleção e os pontos do gráfico. O traço verde acompanha a ilustração na capa e conecta o saldo ao cartão no painel. O F tem duas fitas inclinadas. Anton, Mona Sans, Bodoni Moda e os algarismos tabulares de Inter são servidos localmente.
 
 - A [cena compartilhada](src/scene/Studio.tsx) mede âncoras no HTML e interpola a última pose exibida até o próximo destino. Three.js projeta o ponteiro sobre a superfície do cartão. A [máscara de revelação](src/scene/finish.ts) acompanha as coordenadas da gravura e se dissipa em cerca de 800 ms. Geometria, materiais, relevos e ilustrações são gerados pelo projeto.
 - A renderização pausa fora de quadro. Sem WebGL 2, a [projeção em CSS e Canvas](src/scene/fallback.ts) preserva a composição. No toque, só **Explorar 3D** captura o gesto. Use **Sair do 3D** para voltar à rolagem normal. O modo de movimento reduzido desativa a inclinação e as viagens da câmera.
@@ -160,7 +160,7 @@ As [transações de banco](server/db.ts) serializam gravações financeiras do m
 
 Senhas usam scrypt com salt aleatório. O cookie de sessão é `HttpOnly`, com `SameSite=Lax`, prazo de sete dias e `Secure` em produção. Apenas o resumo SHA-256 do token é persistido. A troca de senha revoga as sessões anteriores. O servidor valida a origem das escritas no navegador e limita cadastro, login, troca de senha, abertura e restauração da demonstração a 12 tentativas por minuto por IP e rota.
 
-No primeiro clique em **Explorar demo**, a [API de demonstração](server/auth/demo.ts) importa os dados fictícios para um espaço próprio do navegador. O cookie `ft_demo` dá acesso a esse espaço por 30 dias e permanece após sair. O cookie de sessão e a chave da demonstração expiram pelo relógio real. A restauração exige sessão ativa de demonstração e substitui apenas os dados desse espaço. Use dados fictícios, especialmente em um navegador compartilhado.
+No primeiro acesso à demo, a [API de demonstração](server/auth/demo.ts) importa os dados fictícios para um espaço próprio do navegador. O cookie `ft_demo` dá acesso a esse espaço por 30 dias e permanece após sair. O cookie de sessão e a chave da demonstração expiram pelo relógio real. A restauração exige sessão ativa de demonstração e substitui apenas os dados desse espaço. Use dados fictícios, especialmente em um navegador compartilhado.
 
 As rotas privadas obtêm o titular da sessão. Referências de outro usuário retornam 404. A API valida titularidade, situação e compatibilidade dos vínculos, e as chaves estrangeiras compostas reforçam o isolamento no PostgreSQL. Falhas operacionais são registradas sem corpo da requisição, cookies ou parâmetros financeiros.
 
@@ -186,7 +186,7 @@ npm run test:e2e
 
 1. Provisione um banco PostgreSQL vazio e um usuário dedicado. Configure as variáveis abaixo no ambiente do serviço. Mantenha as credenciais no gerenciador de segredos da hospedagem.
 2. Na etapa de compilação, execute `npm ci --include=dev` e `npm run build`. O script de instalação gera o Prisma Client. Publique `dist` completo, incluindo `dist/client`, `dist/server` e `dist/prisma/fintrack-demo.json`.
-3. Na etapa de implantação, com o Prisma CLI disponível, execute `npm run db:migrate` uma vez por versão. O botão **Explorar demo** funciona com o banco migrado. A carga complementar `npm run db:seed` é exclusiva para desenvolvimento.
+3. Na etapa de implantação, com o Prisma CLI disponível, execute `npm run db:migrate` uma vez por versão. A demonstração funciona com o banco migrado. A carga complementar `npm run db:seed` é exclusiva para desenvolvimento.
 4. Na pasta `FinTrack/`, com as dependências de execução e o Prisma Client gerado para o sistema de destino, inicie `npm start`. Publique a aplicação por HTTPS na origem configurada. O Fastify atende a interface e a API na mesma porta.
 
 | Variável | Definição |

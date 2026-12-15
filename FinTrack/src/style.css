@@ -12,7 +12,7 @@
   --olive: #282c20;
   --soft: #2c3024;
   --primary: #d2ff00;
-  --pink: #ff5599;
+  --signature: #68ef4c;
   --line: #606454;
   --muted: #b4b8a5;
   --red: #ffb398;
@@ -423,7 +423,7 @@ select[aria-invalid='true'] {
 }
 .ink-stroke,
 .pointer-ink {
-  stroke: var(--pink);
+  stroke: var(--signature);
   fill: none;
   stroke-width: 3.2;
   stroke-linecap: round;

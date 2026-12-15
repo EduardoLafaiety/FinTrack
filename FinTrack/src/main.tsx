@@ -36,7 +36,6 @@ function App() {
   const startDemo = __PAGES__ && privatePage && session === undefined
   const { data, error, retry } = useResource(startDemo ? restoreDemo : restore, startDemo ? 'demo' : 'session')
   const user = session === undefined ? data : session
-  const [revealed, reveal] = useState(false)
   const [explore, setExplore] = useState(false)
   const landing = url.pathname === '/'
   const settings = useSettings(privatePage ? user?.id : undefined)
@@ -64,7 +63,6 @@ function App() {
     const next = url.searchParams.get('voltar')
     setSession(profile)
     setExplore(false)
-    reveal(false)
     go(!profile.demo && next && /^\/app([/?]|$)/.test(next) ? next : '/app', { replace: !landing })
   }
   const mode = landing
@@ -81,14 +79,12 @@ function App() {
   return (
     <>
       <Suspense fallback={null}>
-        <Studio mode={mode} motion={motion} explore={landing && explore} revealed={landing && revealed} />
+        <Studio mode={mode} motion={motion} explore={landing && explore} />
       </Suspense>
       {landing ? (
         <Landing
           user={user}
           done={login}
-          revealed={revealed}
-          onReveal={() => reveal(!revealed)}
           explore={explore}
           toggleExplore={toggleExplore}
           settings={settings}

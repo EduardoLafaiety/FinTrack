@@ -7,7 +7,7 @@ import { go, routeHref } from './navigation'
 import { initialsFor, type Settings } from './motion'
 import { Contours } from './Art'
 
-export function Demo({ done }: { done: (user: User) => void }) {
+export function Demo({ done, label = 'Entrar' }: { done: (user: User) => void; label?: string }) {
   const [pending, setPending] = useState(false)
   const [error, showError] = useState('')
   async function launch() {
@@ -25,7 +25,7 @@ export function Demo({ done }: { done: (user: User) => void }) {
   return (
     <div className="demo-entry">
       <button type="button" className="btn demo" onClick={launch} disabled={pending}>
-        {pending ? 'Abrindo…' : 'Explorar demo'}
+        {pending ? 'Abrindo…' : label}
         <ArrowUpRight />
       </button>
       {error && (
@@ -156,7 +156,7 @@ function Credentials({
 export function Access({ done, create }: { done: (user: User) => void; create: boolean }) {
   const mode = create ? 'register' : 'login'
   useEffect(() => {
-    document.title = (__PAGES__ ? 'Como usar a demo' : create ? 'Criar conta' : 'Entrar') + ' · FinTrack'
+    document.title = (__PAGES__ ? 'Como Usar' : create ? 'Criar conta' : 'Entrar') + ' · FinTrack'
   }, [create])
   return (
     <main className="access" tabIndex={-1}>
@@ -200,7 +200,7 @@ export function Access({ done, create }: { done: (user: User) => void; create: b
             </p>
           </>
         )}
-        <Demo done={done} />
+        <Demo done={done} label={__PAGES__ ? 'Entrar' : 'Explorar demo'} />
       </section>
     </main>
   )

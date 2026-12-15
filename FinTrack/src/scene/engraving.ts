@@ -1,6 +1,7 @@
 // Desenhos próprios em coordenadas de fabricação, usados nos dois renderizadores.
 export const cardW = 1074
 export const cardH = 632
+export const cardDepth = 13.5
 export const radius = 54
 
 type Pen = CanvasRenderingContext2D

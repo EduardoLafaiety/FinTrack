@@ -55,6 +55,12 @@ export function buildFallback(host: HTMLElement, rig: Rig, art: Finish) {
     if (card) {
       overlay.canvas.style.cssText = box + 'transform:translateZ(.5px)'
       group.append(overlay.canvas)
+    } else {
+      // Ao girar, a moeda mostra a outra face em vez da textura estriada da borda.
+      const reverse = surface(face.width, face.height)
+      reverse.drawImage(face, 0, 0)
+      reverse.canvas.style.cssText = box + 'transform:translateZ(-37.5px) rotateY(180deg)'
+      group.append(reverse.canvas)
     }
     if (flash) {
       flash.style.cssText = box + 'transform:translateZ(.7px);background:linear-gradient(104deg,transparent 42%,#fffbe976 50%,transparent 58%) 0% 50%/200% 100% no-repeat'

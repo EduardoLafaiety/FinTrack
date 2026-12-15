@@ -28,7 +28,7 @@
   left: 0;
   top: 100%;
   fill: none;
-  stroke: var(--pink);
+  stroke: var(--signature);
   stroke-width: 2px;
   stroke-linecap: round;
   pointer-events: none;
@@ -132,7 +132,7 @@
   position: relative;
 }
 .workspace[data-motion='on'] .transaction-context::after {
-  background: linear-gradient(to right, var(--pink), transparent 92%);
+  background: linear-gradient(to right, var(--signature), transparent 92%);
   animation: ledger-sweep 460ms var(--ease) 130ms backwards;
 }
 .workspace[data-motion='on'] .transaction-detail .form {

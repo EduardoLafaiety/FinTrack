@@ -23,7 +23,7 @@ html[data-motion='off'] .spin-coin {
   display: none;
 }
 .spin-coin:focus-visible {
-  outline: 2px solid var(--pink);
+  outline: 2px solid var(--signature);
   outline-offset: -3px;
 }
 .band-object .contours {

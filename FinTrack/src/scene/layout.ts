@@ -1,8 +1,8 @@
 import { Matrix4, Object3D, PerspectiveCamera, Vector3 } from 'three'
+import { cardDepth, cardH, cardW } from './engraving'
 
 export interface StudioOptions {
   mode: 'landing' | 'access' | 'dashboard' | 'history' | 'none'
-  revealed: boolean
   explore: boolean
   motion: boolean
 }
@@ -39,7 +39,7 @@ export function positionOf(element: HTMLElement, mode: StudioOptions['mode']): F
     width,
     height,
     trail: 0,
-    scroll: mode === 'landing' ? clamp(scrollY / (innerHeight * 0.78)) : 0,
+    scroll: mode === 'landing' ? Number(getComputedStyle(element).getPropertyValue('--scroll')) || 0 : 0,
     macro: mode === 'history' ? 1 : 0,
     hero: mode === 'landing' ? 1 : 0,
   }
@@ -67,6 +67,7 @@ export class Rig {
   real = new Object3D()
   shine = 0
   sweep = -1
+  private corner = new Vector3()
 
   constructor() {
     this.camera.position.z = focal
@@ -98,7 +99,7 @@ export class Rig {
     this.card.rotateY(
       (pointerX * 0.225 + drift * 0.045 + pulse * 0.34 * hero) * angle + trail * 0.35 - 0.32 * Math.sin(roll),
     )
-    this.card.rotateZ((pointerX * 0.045 - 0.19 * trail + 0.022 * drift) * angle + roll * 0.33)
+    this.card.rotateZ((pointerX * 0.045 - 0.19 * trail + 0.022 * drift) * angle + roll * 0.19)
     this.card.position.set(
       lerp(lerp(-70, -26 + 43 * pulse, hero), 126, macro),
       lerp(25 * (1 - hero), 31, macro) + drift * 9 * angle,
@@ -114,6 +115,22 @@ export class Rig {
     this.shine = pointerX * 0.21 + pointerY * 0.09 + macro * 0.22 + drift * 0.07 - 0.36 * trail
     this.sweep = glint
     this.card.updateMatrixWorld()
+    // Uma quina pode avançar além do canvas quando o cartão muda de inclinação.
+    // Calcule o recuo mínimo em perspectiva, incluindo a espessura do cartão.
+    if (hero > 0 && macro === 0) {
+      let retreat = 0
+      for (let i = 0; i < 8; i++) {
+        const point = this.corner
+          .set((i & 1 ? 1 : -1) * cardW / 2, (i & 2 ? 1 : -1) * cardH / 2, i & 4 ? -cardDepth : 0)
+          .applyMatrix4(this.card.matrixWorld)
+        const extent = Math.max(Math.abs(point.x) / 500, Math.abs(point.y) / (height * 0.5))
+        retreat = Math.max(retreat, point.z + focal * (extent / (padding * 0.97) - 1))
+      }
+      if (retreat > 0) {
+        this.card.position.z -= retreat
+        this.card.updateMatrixWorld()
+      }
+    }
 
     const face = (
       object: Object3D,

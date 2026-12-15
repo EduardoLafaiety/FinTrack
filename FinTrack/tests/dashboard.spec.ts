@@ -9,7 +9,7 @@ const test = base.extend<{ demo: Page }>({
     await page.goto('/')
     await expect(page.locator('[data-renderer]')).toBeVisible()
     const response = page.waitForResponse('**/api/auth/demo')
-    await page.getByRole('button', { name: 'Explorar demo' }).click()
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click()
     const user: User = await (await response).json()
     try {
       await expect(page.getByTestId('balance')).toHaveText('R$ 8.420,00')
@@ -137,7 +137,7 @@ test('a capa e o painel dispensam botões de efeitos e preservam a preferência 
   await expect(coin).not.toHaveCSS('transform', beforeClick)
 
   const response = page.waitForResponse('**/api/auth/demo')
-  await page.getByRole('button', { name: 'Explorar demo' }).click()
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
   const { id }: User = await (await response).json()
   try {
     const fan = page.locator('.fan-card').first()
