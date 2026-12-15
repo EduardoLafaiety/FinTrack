@@ -50,6 +50,8 @@ function mount(host: HTMLDivElement) {
   let until = 0,
     scrollingUntil = 0
   let turnStart = -Infinity, lightStart = -Infinity, breatheUntil = 0
+  let entrance = false
+  let idle = false
   let selected: Element | null = null
   const turnDuration = 920
 
@@ -84,6 +86,7 @@ function mount(host: HTMLDivElement) {
   }
   const resize = new ResizeObserver(() => wake())
   function wake(ms = 300) {
+    idle = false
     until = Math.max(until, performance.now() + ms)
     if (!frame && !document.hidden && options.mode !== 'none') frame = requestAnimationFrame(draw)
   }
@@ -130,6 +133,11 @@ function mount(host: HTMLDivElement) {
       host.hidden = true
       return
     }
+    // A flutuação da capa pode rodar a 30 fps. Um gesto retoma a taxa da tela.
+    if (idle && now - previous < 32) {
+      frame = requestAnimationFrame(draw)
+      return
+    }
     const target = anchor?.isConnected ? positionOf(anchor, options.mode) : undefined
     if (!target?.width || !target.height) {
       // Conserva a pose durante breves esperas de rede, sem animar em direção a uma caixa vazia.
@@ -154,6 +162,13 @@ function mount(host: HTMLDivElement) {
     current = from && elapsed < 1 ? interpolate(from, target, t) : target
     const { hero, macro, width, height } = current
     const active = options.motion && !modals && options.mode !== 'access'
+    // Inicie o giro depois do primeiro desenho. A criação das texturas e a
+    // compilação dos shaders podem consumir a duração inteira da entrada.
+    if (entrance && active && engine) {
+      entrance = false
+      turnStart = lightStart = now
+      breatheUntil = now + 5400
+    }
     if (!active) {
       targetX = targetY = 0
       pen = undefined
@@ -169,8 +184,10 @@ function mount(host: HTMLDivElement) {
     // Um giro finito. O arco da moeda é parabólico, a rotação desacelera ao pousar.
     const turn = active ? clamp((now - turnStart) / turnDuration) : 1
     const light = active ? clamp((now - lightStart) / 750) : 1
-    const breathing = active && now < breatheUntil
-    const drift = breathing ? Math.sin(now * 0.002) * clamp((breatheUntil - now) / 1300) : 0
+    const floating = active && options.mode === 'landing' && current.scroll < 1
+    const breathing = active && (floating || now < breatheUntil)
+    const weight = floating ? 1.32 * (1 - current.scroll) : clamp((breatheUntil - now) / 1300)
+    const drift = breathing ? Math.sin(now * 0.0018) * weight : 0
     const pulse = 4 * turn * (1 - turn)
     rig.setFrame(active ? current : { ...current, scroll: 0 }, x, y, {
       drift,
@@ -184,8 +201,8 @@ function mount(host: HTMLDivElement) {
     host.style.transform = 'translate3d(' + current.x + 'px,' + current.y + 'px,0)'
     // No enquadramento rasante o cartão sai de cena aos poucos, sem corte brusco.
     host.style.clipPath = macro > 0 ? 'inset(' + (macro - 1) * margin * 100 + '%)' : ''
-    base.style.top = 80 + macro * 3 + '%'
-    base.style.opacity = String(1 - macro * 0.4)
+    base.style.top = 80 + macro * 3 + drift * 0.45 + '%'
+    base.style.opacity = String(1 - macro * 0.4 - pulse * 0.25 - drift * 0.08)
     contact.style.top = 84 + macro * 4 + '%'
     dollar.style.left = 51 + macro * 15 + '%'
     dollar.style.width = 40 - macro * 9 + pulse * 5 + '%'
@@ -204,15 +221,15 @@ function mount(host: HTMLDivElement) {
     finish.stamp(hit, active ? dt : 1)
     pen = undefined
     engine.render(amount, width * padding, height * padding, elapsed < 1 || now < scrollingUntil)
-    if (
+    const animating =
       now < until ||
-      breathing ||
+      (active && (entrance || turn < 1 || light < 1)) ||
       elapsed < 1 ||
       finish.fade > 0 ||
       amount !== reveal ||
       (active && Math.abs(x - targetX) + Math.abs(y - targetY) > 0.001)
-    )
-      frame = requestAnimationFrame(draw)
+    idle = breathing && !animating
+    if (animating || breathing) frame = requestAnimationFrame(draw)
   }
 
   function release() {
@@ -285,8 +302,10 @@ function mount(host: HTMLDivElement) {
         release()
       }
       if ((!next.explore && options.explore) || !next.motion) release()
+      if (changed || next.motion !== options.motion) {
+        entrance = next.motion && next.mode !== 'none' && next.mode !== 'access'
+      }
       options = next
-      if (changed) glint(true)
       if (next.mode === 'none') host.hidden = true
       find()
     },

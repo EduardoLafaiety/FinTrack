@@ -45,7 +45,7 @@ Abra [localhost:5173](http://localhost:5173) e clique em **Explorar demo**. A AP
 - Na abertura, no painel e em Movimentações, deslize o ponteiro pelo cartão para revelar o metal claro. Clique ou toque no cartão para girar a moeda. Pelo teclado, use Tab até o botão “Girar a moeda e iluminar o cartão” e pressione Enter.
 - Abra a demo, passe por uma movimentação recente e observe o dia destacado no gráfico. Use as setas nos pontos da curva. Clique em **Ver todas** e volte pelo navegador para rever a transição em sentido inverso.
 - Em Contas e Categorias, mova o ponteiro sobre as peças para mudar a perspectiva. Em Orçamentos e Recorrências, confira a marcação do consumo e do vencimento.
-- Use **Pausar animações** no menu público ou **Reduzir movimento** em Meu perfil. A preferência de movimento reduzido do sistema também é respeitada.
+- Se o sistema pedir movimento reduzido, a capa começa parada. Use **Ativar efeitos 3D** ao lado de **Explorar demo** ou no menu do painel para ativar os efeitos só no FinTrack. **Pausar efeitos 3D** interrompe as animações. A escolha acompanha todas as telas neste navegador.
 
 ### Dados de exemplo
 
@@ -86,7 +86,7 @@ A abertura usa marfim e tinta oliva. No painel, o lima identifica a ação princ
 
 - A [cena compartilhada](src/scene/Studio.tsx) mede âncoras no HTML e interpola a última pose exibida até o próximo destino. Three.js projeta o ponteiro sobre a superfície do cartão. A [máscara de revelação](src/scene/finish.ts) acompanha as coordenadas da gravura e se dissipa em cerca de 800 ms. Geometria, materiais, relevos e ilustrações são gerados pelo projeto.
 - A renderização pausa fora de quadro. Sem WebGL 2, a [projeção em CSS e Canvas](src/scene/fallback.ts) preserva a composição. No toque, só **Explorar 3D** captura o gesto. Use **Sair do 3D** para voltar à rolagem normal. O modo de movimento reduzido desativa a inclinação e as viagens da câmera.
-- Os números são texto e aparecem com o valor final. Em Relatórios, use Tab e Enter para abrir os lançamentos de uma data ou consulte **Ver saldos em tabela**. Iniciais, movimento e visibilidade ficam salvos por perfil neste navegador. Ocultar valores protege a leitura casual da tela. Editores e arquivos exportados continuam oferecendo acesso aos dados.
+- Os números são texto e aparecem com o valor final. Em Relatórios, use Tab e Enter para abrir os lançamentos de uma data ou consulte **Ver saldos em tabela**. Iniciais e visibilidade ficam salvas por perfil neste navegador. Ocultar valores protege a leitura casual da tela. Editores e arquivos exportados continuam oferecendo acesso aos dados.
 - O leque de Contas, a moeda de Categorias e a régua dos Orçamentos são [componentes locais](src/manage/Metal.tsx). As transições de página usam a API View Transitions quando disponível. O acesso direto a uma URL funciona sem animação.
 
 ## Regras financeiras

@@ -95,12 +95,14 @@ export class Rig {
     const { drift, pulse, spin, glint } = pose
     const roll = frame.scroll * Math.PI
     this.card.rotateX((pointerY * 0.137 + drift * 0.033 - trail * 0.28 + pulse * 0.20) * angle)
-    this.card.rotateY(pointerX * 0.186 * angle + trail * 0.35 - 0.32 * Math.sin(roll))
+    this.card.rotateY(
+      (pointerX * 0.225 + drift * 0.045 + pulse * 0.34 * hero) * angle + trail * 0.35 - 0.32 * Math.sin(roll),
+    )
     this.card.rotateZ((pointerX * 0.045 - 0.19 * trail + 0.022 * drift) * angle + roll * 0.33)
     this.card.position.set(
-      lerp(lerp(-70, -34, hero), 126, macro),
+      lerp(lerp(-70, -26 + 43 * pulse, hero), 126, macro),
       lerp(25 * (1 - hero), 31, macro) + drift * 9 * angle,
-      -29 * (1 - macro) - trail * 145 - 92 * Math.sin(roll),
+      -29 * (1 - macro) - trail * 145 - 92 * Math.sin(roll) - hero * (52 + 410 * pulse),
     )
     const naturalHeight = lerp(lerp(758, 822, hero), 260, macro)
     // O gesto explícito de exploração amplia a rotação. Ao aproximar uma quina
@@ -138,7 +140,7 @@ export class Rig {
       800,
       lerp(322, 198, macro),
       -0.61 - 0.34 * macro + pointerY * 0.15 + drift * 0.04,
-      -0.889 + pointerX * 0.29 + spin + roll * 1.48,
+      -0.889 + pointerX * 0.29 + drift * 0.10 + spin + roll * 1.48,
     )
     this.real.visible = hero > 0.01
     face(
@@ -148,7 +150,7 @@ export class Rig {
       460,
       234 * hero,
       -0.57 - pointerX * 0.104,
-      -0.88 - pointerY * 0.27 - spin - roll,
+      -0.88 - pointerY * 0.27 - drift * 0.12 - spin - roll,
     )
   }
 }

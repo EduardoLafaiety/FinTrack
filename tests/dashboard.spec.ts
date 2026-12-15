@@ -102,16 +102,58 @@ test('movimento do cartão, navegação por data e preferência de animações',
   await expect(page.getByTestId('balance')).toHaveText('R$ 8.420,00')
 })
 
+async function disableWebGL(page: Page) {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
+      apply(fn, el, args) {
+        return args[0] === 'webgl2' ? null : Reflect.apply(fn, el, args)
+      },
+    })
+  })
+}
+
+test('com movimento reduzido, ativar o 3D anima a cena e preserva a escolha na demo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await disableWebGL(page)
+  await page.goto('/')
+  const art = page.locator('.opening-art')
+  const objects = page.locator('[data-renderer=fallback] > div > div')
+  const card = objects.first()
+  const coin = objects.last()
+  await expect(art).toBeDisabled()
+  await expect(card).toHaveCSS('transform', /^matrix3d/)
+  const resting = await card.evaluate((el) => getComputedStyle(el).transform)
+  await page.getByRole('button', { name: 'Ativar efeitos 3D', exact: true }).click()
+  await expect(art).toBeEnabled()
+  await art.hover({ position: { x: 30, y: 50 } })
+  await expect(card).not.toHaveCSS('transform', resting)
+  const beforeClick = await coin.evaluate((el) => getComputedStyle(el).transform)
+  await art.click()
+  await expect(coin).not.toHaveCSS('transform', beforeClick)
+
+  const response = page.waitForResponse('**/api/auth/demo')
+  await page.getByRole('button', { name: 'Explorar demo' }).click()
+  const { id }: User = await (await response).json()
+  try {
+    const fan = page.locator('.fan-card').first()
+    await page.getByRole('link', { name: 'Contas', exact: true }).click()
+    await expect(fan).toHaveCSS('animation-name', 'open-fan')
+    await page.reload()
+    await expect(fan).toHaveCSS('animation-name', 'open-fan')
+    await page.getByRole('button', { name: 'Pausar efeitos 3D', exact: true }).click()
+    await expect(fan).toHaveCSS('animation-name', 'none')
+    await page.reload()
+    await expect(page.locator('.workspace')).toHaveAttribute('data-motion', 'off')
+    await expect(fan).toHaveCSS('animation-name', 'none')
+  } finally {
+    await prisma.user.deleteMany({ where: { id, email: { endsWith: '@demo.fintrack.invalid' } } })
+  }
+})
+
 test.describe('tela pequena', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
   test('a demonstração preserva os dados e as oito URLs abrem sem WebGL', async ({ page }) => {
-    await page.addInitScript(() => {
-      HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
-        apply(fn, el, args) {
-          return args[0] === 'webgl2' ? null : Reflect.apply(fn, el, args)
-        },
-      })
-    })
+    await disableWebGL(page)
     const { id }: User = await (await page.request.post('/api/auth/demo')).json()
     try {
       for (const slug of [

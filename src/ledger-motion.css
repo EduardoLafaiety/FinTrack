@@ -73,111 +73,109 @@
 }
 
 /* Animações curtas. Ao digitar uma pesquisa, os resultados aparecem sem espera. */
-@media (prefers-reduced-motion: no-preference) {
-  .workspace[data-motion='on'] .entries[data-filtered='false'] .entry-row {
-    animation: ledger-arrive 285ms var(--ease) var(--row-delay) backwards;
-  }
-  .workspace[data-motion='on'] .history-list .entries[data-filtered='true'] .entry-row {
-    animation: none;
-  }
-  .workspace[data-motion='on'] .entries .entry-row::before {
-    transition: opacity 200ms ease-out;
-  }
-  .workspace[data-motion='on'] .entries .entry-row:is(:hover, :focus-visible)::before {
-    animation: ledger-sweep 280ms var(--ease);
-  }
-  .workspace[data-motion='on'] .entry-row > svg,
-  .workspace[data-motion='on'] :is(.latest > .link, .share-row, .flows button) svg {
-    transition: translate 220ms var(--ease), color 160ms;
-  }
-  .workspace[data-motion='on'] .entry-row:is(:hover, :focus-visible) > svg {
-    translate: .23em 0;
-  }
-  .workspace[data-motion='on'] .amount-ink {
-    transition: stroke-dashoffset 180ms ease-in;
-  }
-  .workspace[data-motion='on'] .entry-row:is(:hover, :focus-visible) .amount-ink {
-    transition: stroke-dashoffset 310ms var(--ease) 55ms;
-  }
-  .workspace[data-motion='on'] :is(.latest > .link, .share-row, .flows button):is(:hover, :focus-visible) svg {
-    translate: 15% -15%;
-  }
-  .workspace[data-motion='on'] .flows button + button:is(:hover, :focus-visible) svg {
-    translate: 15% 15%;
-  }
-  .workspace[data-motion='on'] .search {
-    position: relative;
-  }
-  .workspace[data-motion='on'] .search::after,
-  .workspace[data-motion='on'] .transaction-context::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -2px;
-    height: 2px;
-    background: var(--primary);
-    transform-origin: left;
-    pointer-events: none;
-  }
-  .workspace[data-motion='on'] .search::after {
-    transition: scale 270ms var(--ease);
-    scale: 0 1;
-  }
-  .workspace[data-motion='on'] .search:focus-within::after {
-    scale: 1;
-  }
-  .workspace[data-motion='on'] .filter-grid:not([hidden]),
-  .workspace[data-motion='on'] .transaction-detail .form {
-    animation: ledger-arrive 270ms var(--ease) backwards;
-  }
-  .workspace[data-motion='on'] .transaction-context {
-    position: relative;
-  }
-  .workspace[data-motion='on'] .transaction-context::after {
-    background: linear-gradient(to right, var(--pink), transparent 92%);
-    animation: ledger-sweep 460ms var(--ease) 130ms backwards;
-  }
-  .workspace[data-motion='on'] .transaction-detail .form {
-    animation-delay: 125ms;
-  }
-  .workspace[data-motion='on'] .balance-line {
-    filter: drop-shadow(0 2px 4px #d2ff0038);
-  }
-  .workspace[data-motion='on'] .plot-wash {
-    animation: ledger-sweep 560ms var(--ease);
-    transition: clip-path 170ms var(--ease);
-  }
-  .workspace[data-motion='on'] .plot-point i {
-    transition: scale 200ms var(--ease), box-shadow 200ms;
-  }
-  .workspace[data-motion='on'] .plot-point[data-active='true'] i::after {
-    animation: ledger-ripple 680ms ease-out;
-  }
-  .workspace[data-motion='on'] .plot-guide {
-    transform-origin: bottom;
-    animation: ledger-guide 210ms var(--ease);
-    transition: left 165ms var(--ease);
-  }
-  .workspace[data-motion='on'] .plot-callout {
-    transition: left 165ms var(--ease), top 165ms var(--ease);
-    animation: ledger-arrive 175ms var(--ease);
-  }
-  .workspace[data-motion='on'] .plot-callout span {
-    transition: transform 165ms var(--ease);
-  }
-  .workspace[data-motion='on'] .plot-callout .pointer-ink path {
-    animation: sign 420ms linear;
-  }
-  .workspace[data-motion='on'] :is(.limit-alert, .bar-data, .share-row) .meter i {
-    position: relative;
-    overflow: hidden;
-  }
-  .workspace[data-motion='on'] :is(.limit-alert, .bar-data, .share-row):is(:hover, :focus-visible) .meter i::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(110deg, transparent 35%, #ffffffd9, transparent 65%);
-    animation: ledger-polish 620ms ease-in-out both;
-  }
+.workspace[data-motion='on'] .entries[data-filtered='false'] .entry-row {
+  animation: ledger-arrive 285ms var(--ease) var(--row-delay) backwards;
+}
+.workspace[data-motion='on'] .history-list .entries[data-filtered='true'] .entry-row {
+  animation: none;
+}
+.workspace[data-motion='on'] .entries .entry-row::before {
+  transition: opacity 200ms ease-out;
+}
+.workspace[data-motion='on'] .entries .entry-row:is(:hover, :focus-visible)::before {
+  animation: ledger-sweep 280ms var(--ease);
+}
+.workspace[data-motion='on'] .entry-row > svg,
+.workspace[data-motion='on'] :is(.latest > .link, .share-row, .flows button) svg {
+  transition: translate 220ms var(--ease), color 160ms;
+}
+.workspace[data-motion='on'] .entry-row:is(:hover, :focus-visible) > svg {
+  translate: .23em 0;
+}
+.workspace[data-motion='on'] .amount-ink {
+  transition: stroke-dashoffset 180ms ease-in;
+}
+.workspace[data-motion='on'] .entry-row:is(:hover, :focus-visible) .amount-ink {
+  transition: stroke-dashoffset 310ms var(--ease) 55ms;
+}
+.workspace[data-motion='on'] :is(.latest > .link, .share-row, .flows button):is(:hover, :focus-visible) svg {
+  translate: 15% -15%;
+}
+.workspace[data-motion='on'] .flows button + button:is(:hover, :focus-visible) svg {
+  translate: 15% 15%;
+}
+.workspace[data-motion='on'] .search {
+  position: relative;
+}
+.workspace[data-motion='on'] .search::after,
+.workspace[data-motion='on'] .transaction-context::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--primary);
+  transform-origin: left;
+  pointer-events: none;
+}
+.workspace[data-motion='on'] .search::after {
+  transition: scale 270ms var(--ease);
+  scale: 0 1;
+}
+.workspace[data-motion='on'] .search:focus-within::after {
+  scale: 1;
+}
+.workspace[data-motion='on'] .filter-grid:not([hidden]),
+.workspace[data-motion='on'] .transaction-detail .form {
+  animation: ledger-arrive 270ms var(--ease) backwards;
+}
+.workspace[data-motion='on'] .transaction-context {
+  position: relative;
+}
+.workspace[data-motion='on'] .transaction-context::after {
+  background: linear-gradient(to right, var(--pink), transparent 92%);
+  animation: ledger-sweep 460ms var(--ease) 130ms backwards;
+}
+.workspace[data-motion='on'] .transaction-detail .form {
+  animation-delay: 125ms;
+}
+.workspace[data-motion='on'] .balance-line {
+  filter: drop-shadow(0 2px 4px #d2ff0038);
+}
+.workspace[data-motion='on'] .plot-wash {
+  animation: ledger-sweep 560ms var(--ease);
+  transition: clip-path 170ms var(--ease);
+}
+.workspace[data-motion='on'] .plot-point i {
+  transition: scale 200ms var(--ease), box-shadow 200ms;
+}
+.workspace[data-motion='on'] .plot-point[data-active='true'] i::after {
+  animation: ledger-ripple 680ms ease-out;
+}
+.workspace[data-motion='on'] .plot-guide {
+  transform-origin: bottom;
+  animation: ledger-guide 210ms var(--ease);
+  transition: left 165ms var(--ease);
+}
+.workspace[data-motion='on'] .plot-callout {
+  transition: left 165ms var(--ease), top 165ms var(--ease);
+  animation: ledger-arrive 175ms var(--ease);
+}
+.workspace[data-motion='on'] .plot-callout span {
+  transition: transform 165ms var(--ease);
+}
+.workspace[data-motion='on'] .plot-callout .pointer-ink path {
+  animation: sign 420ms linear;
+}
+.workspace[data-motion='on'] :is(.limit-alert, .bar-data, .share-row) .meter i {
+  position: relative;
+  overflow: hidden;
+}
+.workspace[data-motion='on'] :is(.limit-alert, .bar-data, .share-row):is(:hover, :focus-visible) .meter i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, #ffffffd9, transparent 65%);
+  animation: ledger-polish 620ms ease-in-out both;
 }
 @keyframes ledger-arrive {
   from {

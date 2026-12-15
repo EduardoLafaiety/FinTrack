@@ -23,7 +23,7 @@ import { Overview, Reports } from './Overview'
 import { Accounts, Categories, Budgets, Recurrences, Dialog } from './manage'
 import { appUrl, historyUrl, period, go } from './navigation'
 import type { ManageProps, Editor } from './model'
-import { initialsFor, type Settings } from './motion'
+import { initialsFor, MotionControl, type Settings } from './motion'
 import { useResource } from './useResource'
 
 const pages = {
@@ -176,6 +176,7 @@ export function Workspace({ user, onUser, settings, url }: Props) {
           </a>
         ))}
       </nav>
+      <MotionControl settings={settings} />
       <a
         href={appUrl('perfil', month)}
         data-focus-key="profile"

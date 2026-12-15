@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, Eye, EyeOff, Menu, Plus, X } from 'lucide-react'
 import type { User } from '../shared/types'
-import type { Settings } from './motion'
+import { MotionControl, type Settings } from './motion'
 import { Brand, money } from './ui'
 import { Demo } from './Access'
 import { Contours } from './Art'
@@ -123,11 +123,9 @@ function MenuPublic({
         <a className="btn primary" href={routeHref(__PAGES__ ? '/entrar' : '/cadastro')}>
           {__PAGES__ ? 'Como usar' : 'Criar conta'}
         </a>
-        {!settings.system && (
-          <button className="link" onClick={() => settings.save({ paused: !settings.prefs.paused })}>
-            {settings.motion ? 'Pausar animações' : 'Retomar animações'}
-          </button>
-        )}
+        <button className="link" onClick={() => settings.setMotion(!settings.motion)}>
+          {settings.motion ? 'Pausar animações' : 'Retomar animações'}
+        </button>
       </div>
     </dialog>
   )
@@ -269,7 +267,10 @@ export function Landing({ done, user, settings, explore, toggleExplore, revealed
               <em>sob controle.</em>
             </h1>
             <p>Organize suas finanças sem conectar seu banco.</p>
-            <Demo done={done} />
+            <div className="cover-actions">
+              <Demo done={done} />
+              <MotionControl settings={settings} />
+            </div>
           </div>
           <button
             type="button"

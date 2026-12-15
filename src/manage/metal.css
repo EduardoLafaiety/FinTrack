@@ -172,61 +172,59 @@
   filter: drop-shadow(0 0 3px currentColor);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .workspace[data-motion='on'] .manage-hero {
-    --metal-x: 0;
-    --metal-y: 0;
-  }
-  .workspace[data-motion='on'] .manage-hero :is(.metal-dial, .fan-card, .category-mint, .contours) {
-    transition: transform 460ms var(--ease);
-  }
-  .workspace[data-motion='on'] .manage-hero .contours {
-    transform: translate(calc(-1.8% * var(--metal-x)), calc(-3% * var(--metal-y)));
-  }
-  .workspace[data-motion='on'] .metal-dial {
-    transform: perspective(420px) rotateX(calc(22deg - var(--metal-y) * 13deg))
-      rotateY(calc(-12deg + var(--metal-x) * 17deg));
-  }
-  .workspace[data-motion='on'] .dial-fill {
-    animation: read-dial 780ms var(--ease) backwards;
-    transition: stroke-dasharray 350ms var(--ease);
-  }
-  .workspace[data-motion='on'] .dial-pin {
-    animation: set-dial 360ms 500ms var(--ease) backwards;
-  }
-  .workspace[data-motion='on'] .fan-card {
-    animation: open-fan 620ms var(--ease) backwards;
-    transform: translateY(calc(var(--metal-y) * -4%)) rotateX(calc(14deg - var(--metal-y) * 11deg))
-      rotateY(calc(9deg + var(--metal-x) * 16deg)) rotateZ(calc(-6deg + var(--metal-x) * 5deg));
-  }
-  .workspace[data-motion='on'] .fan-card:first-child {
-    animation-delay: 55ms;
-    transform: translate(-18%, 5%) rotateZ(calc(-19deg + var(--metal-x) * 4deg))
-      rotateX(calc(15deg - var(--metal-y) * 6deg));
-  }
-  .workspace[data-motion='on'] .fan-card:nth-child(2) {
-    animation-delay: 95ms;
-    transform: translate(18%, -5%) rotateZ(calc(14deg + var(--metal-x) * 5deg))
-      rotateX(calc(13deg - var(--metal-y) * 8deg));
-  }
-  .workspace[data-motion='on'] .category-mint {
-    animation: turn-coin 620ms var(--ease) backwards;
-    transform: perspective(600px) rotateZ(calc(13deg + var(--metal-x) * 6deg))
-      rotateY(calc(-24deg + var(--metal-x) * 23deg)) rotateX(calc(14deg - var(--metal-y) * 16deg));
-  }
-  .workspace[data-motion='on'] .mint-face {
-    overflow: hidden;
-  }
-  .workspace[data-motion='on'] :is(.fan-card, .mint-face)::after {
-    content: '';
-    position: absolute;
-    inset: 0 -35%;
-    background: linear-gradient(115deg, transparent 35%, #fffce54a 47%, #fff9dc91 50%, transparent 61%);
-    transform: translateX(calc(var(--metal-x) * 38% - var(--metal-y) * 8%));
-    transition: transform 390ms var(--ease);
-    animation: catch-light 860ms var(--ease) backwards;
-    pointer-events: none;
-  }
+.workspace[data-motion='on'] .manage-hero {
+  --metal-x: 0;
+  --metal-y: 0;
+}
+.workspace[data-motion='on'] .manage-hero :is(.metal-dial, .fan-card, .category-mint, .contours) {
+  transition: transform 460ms var(--ease);
+}
+.workspace[data-motion='on'] .manage-hero .contours {
+  transform: translate(calc(-1.8% * var(--metal-x)), calc(-3% * var(--metal-y)));
+}
+.workspace[data-motion='on'] .metal-dial {
+  transform: perspective(420px) rotateX(calc(22deg - var(--metal-y) * 13deg))
+    rotateY(calc(-12deg + var(--metal-x) * 17deg));
+}
+.workspace[data-motion='on'] .dial-fill {
+  animation: read-dial 780ms var(--ease) backwards;
+  transition: stroke-dasharray 350ms var(--ease);
+}
+.workspace[data-motion='on'] .dial-pin {
+  animation: set-dial 360ms 500ms var(--ease) backwards;
+}
+.workspace[data-motion='on'] .fan-card {
+  animation: open-fan 620ms var(--ease) backwards;
+  transform: translateY(calc(var(--metal-y) * -4%)) rotateX(calc(14deg - var(--metal-y) * 11deg))
+    rotateY(calc(9deg + var(--metal-x) * 16deg)) rotateZ(calc(-6deg + var(--metal-x) * 5deg));
+}
+.workspace[data-motion='on'] .fan-card:first-child {
+  animation-delay: 55ms;
+  transform: translate(-18%, 5%) rotateZ(calc(-19deg + var(--metal-x) * 4deg))
+    rotateX(calc(15deg - var(--metal-y) * 6deg));
+}
+.workspace[data-motion='on'] .fan-card:nth-child(2) {
+  animation-delay: 95ms;
+  transform: translate(18%, -5%) rotateZ(calc(14deg + var(--metal-x) * 5deg))
+    rotateX(calc(13deg - var(--metal-y) * 8deg));
+}
+.workspace[data-motion='on'] .category-mint {
+  animation: turn-coin 620ms var(--ease) backwards;
+  transform: perspective(600px) rotateZ(calc(13deg + var(--metal-x) * 6deg))
+    rotateY(calc(-24deg + var(--metal-x) * 23deg)) rotateX(calc(14deg - var(--metal-y) * 16deg));
+}
+.workspace[data-motion='on'] .mint-face {
+  overflow: hidden;
+}
+.workspace[data-motion='on'] :is(.fan-card, .mint-face)::after {
+  content: '';
+  position: absolute;
+  inset: 0 -35%;
+  background: linear-gradient(115deg, transparent 35%, #fffce54a 47%, #fff9dc91 50%, transparent 61%);
+  transform: translateX(calc(var(--metal-x) * 38% - var(--metal-y) * 8%));
+  transition: transform 390ms var(--ease);
+  animation: catch-light 860ms var(--ease) backwards;
+  pointer-events: none;
 }
 @keyframes open-fan {
   from {

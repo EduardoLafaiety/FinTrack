@@ -222,7 +222,7 @@ export function Profile({
   const [error, setError] = useState('')
   const [message, notify] = useState('')
   const [initials, setInitials] = useState(settings.prefs.initials)
-  const [paused, pause] = useState(settings.prefs.paused)
+  const [paused, pause] = useState<boolean>()
   const [hidden, hide] = useState(settings.prefs.hidden)
   async function action(reset: boolean) {
     setBusy(true)
@@ -271,7 +271,9 @@ export function Profile({
             className="form"
             onSubmit={(e) => {
               e.preventDefault()
-              settings.save({ initials, paused, hidden })
+              settings.save({ initials, hidden })
+              if (paused !== undefined) settings.setMotion(!paused)
+              pause(undefined)
               notify('Preferências salvas neste navegador.')
             }}
           >
@@ -285,10 +287,10 @@ export function Profile({
               />
             </label>
             <label className="check">
-              <input type="checkbox" checked={paused} onChange={(e) => pause(e.target.checked)} />
+              <input type="checkbox" checked={paused ?? !settings.motion} onChange={(e) => pause(e.target.checked)} />
               Reduzir movimento
             </label>
-            {settings.system && <p>O sistema já está com o movimento reduzido.</p>}
+            {settings.system && <p>Seu sistema reduz o movimento. Desmarque para ativar os efeitos só no FinTrack.</p>}
             <label className="check">
               <input type="checkbox" checked={hidden} onChange={(e) => hide(e.target.checked)} />
               Ocultar valores
