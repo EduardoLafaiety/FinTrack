@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Pause, Play } from 'lucide-react'
 import type { User } from '../shared/types'
 
 export interface Preferences {
@@ -51,7 +50,9 @@ export function useSettings(id?: string) {
   const [choice, choose] = useState(readMotion)
   const [system, setSystem] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const mode = choice ?? (prefs.paused ? 'off' : 'auto')
-  const motion = mode === 'auto' ? !system : mode === 'on'
+  // O link da apresentação vale só nesta visita. Uma pausa salva tem prioridade.
+  const presentation = __PAGES__ && new URLSearchParams(location.search).get('efeitos') === '3d'
+  const motion = mode === 'auto' ? !system || presentation : mode === 'on'
   useEffect(() => {
     const m = matchMedia('(prefers-reduced-motion: reduce)')
     const listener = () => setSystem(m.matches)
@@ -79,19 +80,3 @@ export function useSettings(id?: string) {
   return { prefs, save, motion, setMotion, system, reset: () => save(defaults) }
 }
 export type Settings = ReturnType<typeof useSettings>
-
-export function MotionControl({ settings }: { settings: Settings }) {
-  const { motion, setMotion } = settings
-  const Icon = motion ? Pause : Play
-  return (
-    <button
-      type="button"
-      className="motion-control"
-      aria-label={motion ? 'Pausar efeitos 3D' : 'Ativar efeitos 3D'}
-      onClick={() => setMotion(!motion)}
-    >
-      <Icon aria-hidden="true" />
-      <span>{motion ? 'Pausar' : 'Ativar'} <span className="motion-word">efeitos </span>3D</span>
-    </button>
-  )
-}

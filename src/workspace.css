@@ -136,20 +136,7 @@
   padding-top: clamp(18px, 2.2vw, 40px);
 }
 .sidebar nav {
-  margin-bottom: 10px;
-}
-.workspace .motion-control {
-  align-self: flex-start;
-  margin: 0 0 10px;
-  padding: 0 1.06vw;
-  font-size: clamp(.88rem, 1.1vw, 1.22rem);
-  color: var(--primary);
-}
-.workspace[data-motion='on'] .motion-control {
-  color: var(--muted);
-}
-.workspace .motion-control:is(:hover,:focus-visible) {
-  color: var(--ink);
+  margin-bottom: 32px;
 }
 @media (min-aspect-ratio: 8/5) {
   .sidebar > .home {

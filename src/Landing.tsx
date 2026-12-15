@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, Eye, EyeOff, Menu, Plus, X } from 'lucide-react'
 import type { User } from '../shared/types'
-import { MotionControl, type Settings } from './motion'
+import type { Settings } from './motion'
 import { Brand, money } from './ui'
 import { Demo } from './Access'
 import { Contours } from './Art'
@@ -267,10 +267,7 @@ export function Landing({ done, user, settings, explore, toggleExplore, revealed
               <em>sob controle.</em>
             </h1>
             <p>Organize suas finanças sem conectar seu banco.</p>
-            <div className="cover-actions">
-              <Demo done={done} />
-              <MotionControl settings={settings} />
-            </div>
+            <Demo done={done} />
           </div>
           <button
             type="button"

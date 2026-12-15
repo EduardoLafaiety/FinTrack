@@ -45,7 +45,7 @@ Abra [localhost:5173](http://localhost:5173) e clique em **Explorar demo**. A AP
 - Na abertura, no painel e em Movimentações, deslize o ponteiro pelo cartão para revelar o metal claro. Clique ou toque no cartão para girar a moeda. Pelo teclado, use Tab até o botão “Girar a moeda e iluminar o cartão” e pressione Enter.
 - Abra a demo, passe por uma movimentação recente e observe o dia destacado no gráfico. Use as setas nos pontos da curva. Clique em **Ver todas** e volte pelo navegador para rever a transição em sentido inverso.
 - Em Contas e Categorias, mova o ponteiro sobre as peças para mudar a perspectiva. Em Orçamentos e Recorrências, confira a marcação do consumo e do vencimento.
-- Se o sistema pedir movimento reduzido, a capa começa parada. Use **Ativar efeitos 3D** ao lado de **Explorar demo** ou no menu do painel para ativar os efeitos só no FinTrack. **Pausar efeitos 3D** interrompe as animações. A escolha acompanha todas as telas neste navegador.
+- A [apresentação animada](https://eduardolafaiety.github.io/FinTrack/?efeitos=3d) inicia os efeitos automaticamente, mesmo com movimento reduzido no sistema. O link padrão segue a preferência do sistema. Uma pausa salva no FinTrack vale para ambos. Use o menu da capa ou **Meu perfil → Reduzir movimento** para ajustar a preferência neste navegador.
 
 ### Dados de exemplo
 

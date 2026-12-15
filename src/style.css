@@ -481,20 +481,6 @@ select[aria-invalid='true'] {
     stroke-dasharray: 2000 2000;
   }
 }
-.motion-control {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .55em;
-  min-height: 44px;
-  font-weight: 670;
-  white-space: nowrap;
-}
-.motion-control svg {
-  width: 1.05em;
-  height: 1.05em;
-  fill: currentColor;
-}
 /* useSettings já combina a preferência do sistema e a escolha no site. */
 :root:not([data-motion='on']) *,
 :root:not([data-motion='on']) *::before,

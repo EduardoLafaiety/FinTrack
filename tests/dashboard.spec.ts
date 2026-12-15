@@ -112,7 +112,7 @@ async function disableWebGL(page: Page) {
   })
 }
 
-test('com movimento reduzido, ativar o 3D anima a cena e preserva a escolha na demo', async ({ page }) => {
+test('a capa e o painel dispensam botões de efeitos e preservam a preferência do menu', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await disableWebGL(page)
   await page.goto('/')
@@ -123,7 +123,12 @@ test('com movimento reduzido, ativar o 3D anima a cena e preserva a escolha na d
   await expect(art).toBeDisabled()
   await expect(card).toHaveCSS('transform', /^matrix3d/)
   const resting = await card.evaluate((el) => getComputedStyle(el).transform)
-  await page.getByRole('button', { name: 'Ativar efeitos 3D', exact: true }).click()
+  const controls = page.getByRole('button', { name: /efeitos 3D/i })
+  await expect(controls).toHaveCount(0)
+  await page.getByRole('button', { name: 'Abrir menu' }).click()
+  await page.getByRole('button', { name: 'Retomar animações' }).click()
+  await page.getByRole('button', { name: 'Fechar menu' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(art).toBeEnabled()
   await art.hover({ position: { x: 30, y: 50 } })
   await expect(card).not.toHaveCSS('transform', resting)
@@ -140,7 +145,12 @@ test('com movimento reduzido, ativar o 3D anima a cena e preserva a escolha na d
     await expect(fan).toHaveCSS('animation-name', 'open-fan')
     await page.reload()
     await expect(fan).toHaveCSS('animation-name', 'open-fan')
-    await page.getByRole('button', { name: 'Pausar efeitos 3D', exact: true }).click()
+    await expect(controls).toHaveCount(0)
+    await page.getByRole('link', { name: 'Meu perfil', exact: true }).click()
+    await page.getByRole('checkbox', { name: 'Reduzir movimento' }).check()
+    await page.getByRole('button', { name: 'Salvar preferências' }).click()
+    await expect(page.locator('.workspace')).toHaveAttribute('data-motion', 'off')
+    await page.getByRole('link', { name: 'Contas', exact: true }).click()
     await expect(fan).toHaveCSS('animation-name', 'none')
     await page.reload()
     await expect(page.locator('.workspace')).toHaveAttribute('data-motion', 'off')
