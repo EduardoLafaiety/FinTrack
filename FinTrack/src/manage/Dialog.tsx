@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useLayoutEffect, useState, type FormEvent } from 'react'
 import { Trash2 } from 'lucide-react'
 import type { Kind } from '../../shared/types'
 import type { Editor, ManageProps } from '../model'
@@ -186,10 +186,16 @@ function EditorDialog(props: ManageProps & { editor: Editor }) {
     editor.item && (editor.kind === 'budget' || editor.kind === 'transaction' || editor.kind === 'category')
   const showFields = !confirm || removing
 
+  // A resposta pode chegar antes de o React exibir o erro e reabilitar o formulário.
+  useLayoutEffect(() => {
+    if (!pending && Object.keys(errors).length) {
+      document.querySelector<HTMLElement>('dialog[open] [aria-invalid=true]:enabled')?.focus()
+    }
+  }, [errors, pending])
+
   function invalid(fields: Errors, message: string) {
     setErrors(fields)
     setError(message)
-    requestAnimationFrame(() => document.querySelector<HTMLElement>('dialog [aria-invalid=true]')?.focus())
   }
 
   async function run(request: () => Promise<void>, message: string, month?: string) {
