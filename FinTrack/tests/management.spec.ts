@@ -39,7 +39,7 @@ test('celular: confirmar uma recorrência, revisar o orçamento e preservar o ex
     await test.step('Começar sem contas e corrigir um nome repetido sem perder a digitação', async () => {
       await page.goto('/')
       await button('Abrir menu').tap()
-      await dialog.getByRole('link', { name: 'Criar conta' }).tap()
+      await dialog.getByRole('link', { name: 'Criar Conta', exact: true }).tap()
       await expect(page).toHaveURL('/cadastro')
       await page.getByLabel('Nome', { exact: true }).fill('Conta de teste')
       await page.getByLabel('E-mail', { exact: true }).fill(email)

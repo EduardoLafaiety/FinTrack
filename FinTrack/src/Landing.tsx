@@ -10,6 +10,7 @@ import { routeHref } from './navigation'
 import './landing.css'
 
 const repository = 'https://github.com/EduardoLafaiety/FinTrack'
+const accessLabel = __PAGES__ ? 'Como Usar' : 'Criar Conta'
 const sections = [
   ['topo', 'Início', 'Seu dinheiro, sob controle.'],
   ['recursos', 'Recursos', 'Contas, categorias e limites mensais.'],
@@ -117,17 +118,17 @@ function MenuPublic({
       <div className="menu-access">
         {user && (
           <a className="link" href={routeHref('/app')}>
-            Meu painel <ArrowUpRight />
+            Meu Painel <ArrowUpRight />
           </a>
         )}
         <a className="link" href={__PAGES__ ? repository : routeHref('/entrar')}>
           {__PAGES__ ? 'GitHub' : 'Entrar'}
         </a>
         <a className="btn primary" href={routeHref(__PAGES__ ? '/entrar' : '/cadastro')}>
-          {__PAGES__ ? 'Como Usar' : 'Criar conta'}
+          {accessLabel}
         </a>
         <button className="link" onClick={() => settings.setMotion(!settings.motion)}>
-          {settings.motion ? 'Pausar animações' : 'Retomar animações'}
+          {settings.motion ? 'Pausar Animações' : 'Retomar Animações'}
         </button>
       </div>
     </dialog>
@@ -279,7 +280,7 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
               {__PAGES__ ? 'GitHub' : 'Entrar'} <ArrowUpRight />
             </a>
             <a href={routeHref(__PAGES__ ? '/entrar' : '/cadastro')} className="btn primary">
-              {__PAGES__ ? 'Como Usar' : 'Criar conta'}
+              {accessLabel}
             </a>
             <button
               className="square"
@@ -322,7 +323,7 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
               aria-hidden="true"
             >
               {/* Alinhe a parte da órbita atrás da moeda à frente, deslocada 35,45% da capa. */}
-              <RgbStroke period={700} origin={-510} tips={[[89, 160, 18], [331, 80, 22], [183, 187, 12], [231, 149, 12]]}>
+              <RgbStroke period={440} origin={-510} tips={[[89, 160, 18], [331, 80, 22], [183, 187, 12], [231, 149, 12]]}>
                 <path pathLength="1" d="M89 160C98 111 307 54 331 80M183 187Q204 166 231 149" />
               </RgbStroke>
             </svg>
@@ -333,7 +334,7 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <RgbStroke period={700} tips={[[293, 599, 33], [697, 262, 35], [600, 233, 23], [822, 160, 21]]}>
+            <RgbStroke period={440} tips={[[293, 599, 33], [697, 262, 35], [600, 233, 23], [822, 160, 21]]}>
               <path pathLength="1" d="M293 599 C143 616 106 609 180 592 S341 572 431 578 S518 581 541 564 C606 516 590 326 697 262" />
               <path pathLength="1" d="M600 233 C557 311 851 199 859 172 C865 158 844 158 822 160" />
             </RgbStroke>
@@ -396,7 +397,7 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
           <Brand />
         </a>
         <a href={routeHref(__PAGES__ ? '/entrar' : '/cadastro')} className="btn primary">
-          {__PAGES__ ? 'Como Usar' : 'Criar conta'}
+          {accessLabel}
         </a>
         <a href={__PAGES__ ? repository : routeHref('/entrar')} className="link">
           {__PAGES__ ? 'GitHub' : 'Entrar'} <ArrowUpRight />

@@ -47,7 +47,7 @@
   align-items: flex-start;
 }
 .public-header .brand {
-  --logo-tint: #240099 50%;
+  --logo-colors: var(--logo-deep);
   font-size: 3.32cqw;
   line-height: 1;
   letter-spacing: -0.062em;

@@ -43,7 +43,7 @@ test('login, teclado, período, CSV filtrado além da página e alteração de s
     await test.step('Retornar ao painel pela página inicial com a sessão restaurada', async () => {
       await page.goto('/')
       await page.getByRole('button', { name: 'Abrir menu' }).click()
-      await page.getByRole('link', { name: 'Meu painel', exact: true }).click()
+      await page.getByRole('link', { name: 'Meu Painel', exact: true }).click()
       await expect(page).toHaveURL('/app')
       await expect(page.getByRole('heading', { name: 'Visão geral', exact: true })).toBeVisible()
       await expect(balance).toContainText('-R$ 130,00')

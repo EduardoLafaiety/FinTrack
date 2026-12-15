@@ -82,7 +82,7 @@ test('sessão, lançamentos, orçamento e transferências persistem após recarr
   try {
     await test.step('Cadastrar usuário e informar saldos iniciais', async () => {
       await page.goto('/')
-      await page.locator('header').getByRole('link', { name: 'Criar conta', exact: true }).click()
+      await page.locator('header').getByRole('link', { name: 'Criar Conta', exact: true }).click()
       await expect(page).toHaveURL('/cadastro')
       await page.getByLabel('Nome', { exact: true }).fill('Ana Teste')
       await page.getByLabel('E-mail', { exact: true }).fill(email)

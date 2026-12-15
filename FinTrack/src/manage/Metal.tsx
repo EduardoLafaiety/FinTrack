@@ -62,8 +62,8 @@ function MetalCard({ name }: { name?: string }) {
           <linearGradient
             id={id}
             gradientUnits="userSpaceOnUse"
-            x1="-80"
-            x2="320"
+            x1="-50"
+            x2="270"
             gradientTransform="skewX(22)"
             spreadMethod="repeat"
           >
@@ -82,7 +82,7 @@ function MetalCard({ name }: { name?: string }) {
           </mask>
         </defs>
         <g mask={`url(#${id}-engraving)`}>
-          <rect className="fan-spectrum" x="-400" width="800" height="200" fill={`url(#${id})`} />
+          <rect className="fan-spectrum" x="-320" width="640" height="200" fill={`url(#${id})`} />
         </g>
       </svg>
       <Brand />

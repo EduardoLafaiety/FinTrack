@@ -51,6 +51,8 @@ test('a logo e a linha RGB acompanham o cartão e pausam com movimento reduzido'
   const light = page.locator('[data-renderer=fallback] canvas').first()
   const line = page.locator('.orbit-front linearGradient')
   const brand = page.locator('.public-header .brand')
+  const favicon = page.locator('link[rel="icon"]')
+  await expect(favicon).toHaveCount(1)
   await expect(page.locator('.public-header .home')).toHaveAccessibleName('FinTrack')
   await expect(brand).toHaveCSS('background-clip', 'text')
   await expect(brand).toHaveCSS('background-image', /linear-gradient/)
@@ -62,6 +64,7 @@ test('a logo e a linha RGB acompanham o cartão e pausam com movimento reduzido'
     line: await line.getAttribute('gradientTransform'),
     name: await brand.evaluate((el) => getComputedStyle(el).backgroundPositionX),
     symbol: await brand.evaluate((el) => getComputedStyle(el, '::before').backgroundPositionX),
+    favicon: await favicon.getAttribute('href'),
   })
   const before = await state()
   await page.clock.runFor(320)
@@ -70,12 +73,17 @@ test('a logo e a linha RGB acompanham o cartão e pausam com movimento reduzido'
   expect(after.line).not.toEqual(before.line)
   expect(after.name).not.toEqual(before.name)
   expect(after.symbol).toEqual(after.name)
+  expect(before.favicon).toMatch(/^data:image\/png;/)
+  expect(after.favicon).toMatch(/^data:image\/png;/)
+  expect(after.favicon).not.toEqual(before.favicon)
+  await expect(page).toHaveTitle('FinTrack')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.locator('main')).toHaveAttribute('data-motion', 'off')
   await page.clock.runFor(160)
   const paused = await state()
   await page.clock.runFor(800)
   expect(await state()).toEqual(paused)
+  await expect(page).toHaveTitle('FinTrack')
 })
 
 test('as três notas terminam a entrada mesmo ao parar no início da seção', async ({ page }) => {
@@ -137,10 +145,11 @@ test('a capa sem a faixa inferior mantém o cartão e a pausa acessíveis pelo t
   await page.keyboard.press('Space')
   await expect(card).toBeFocused()
   await page.getByRole('button', { name: 'Abrir menu' }).click()
-  await page.getByRole('button', { name: 'Pausar animações' }).press('Enter')
+  await page.getByRole('button', { name: 'Pausar Animações', exact: true }).press('Enter')
+  await expect(page.getByRole('button', { name: 'Retomar Animações', exact: true })).toBeVisible()
   await page.reload()
   await expect(page.locator('main')).toHaveAttribute('data-motion', 'off')
-  await page.locator('header').getByRole('link', { name: 'Criar conta' }).click()
+  await page.locator('header').getByRole('link', { name: 'Criar Conta', exact: true }).click()
   await expect(page).toHaveURL('/cadastro')
   await expect(page.getByLabel('Nome', { exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Entrar' }).click()

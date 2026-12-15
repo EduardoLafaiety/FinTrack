@@ -1,7 +1,7 @@
 // A gravação do cartão e os traços de todas as páginas compartilham um ciclo de oito segundos.
 export const spectrum = [
-  '#24dfff', '#3e91ff', '#735bff', '#bb4bff', '#ff43c9',
-  '#ff647b', '#ff9360', '#ff549f', '#ab5aff', '#438aff', '#24dfff',
+  '#ff1538', '#ff7400', '#ffe500', '#28f539', '#00f5aa', '#00dfff',
+  '#1483ff', '#5341ff', '#b624ff', '#ff009c', '#ff1538',
 ]
 
 type Paint = (phase: number) => void
@@ -22,7 +22,7 @@ function paint(now: number) {
   spectrumPhase(now)
   const dialog = document.querySelector('dialog[open]')
   visible.forEach((element, draw) => {
-    if (!dialog || dialog.contains(element)) draw(phase)
+    if (!dialog || element === document.documentElement || dialog.contains(element)) draw(phase)
   })
   frame = requestAnimationFrame(paint)
 }

@@ -167,8 +167,9 @@ td,
   gap: 10px;
 }
 .brand {
-  --logo-tint: white 20%;
-  --logo-period: 6.2em;
+  --logo-shine: 18%;
+  --logo-period: 3.85em;
+  --logo-colors: var(--logo-bright);
   display: inline-flex;
   gap: 0.18em;
   padding-right: 0.07em;

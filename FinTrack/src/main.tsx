@@ -15,6 +15,7 @@ import { Loading, Retry } from './ui'
 import { useResource } from './useResource'
 import { currentPathname, go, routeHref, useRoute } from './navigation'
 import { useSettings } from './motion'
+import { animateFavicon } from './scene/brand'
 import { setSpectrumMotion } from './scene/spectrum'
 
 const Studio = lazy(() => import('./scene/Studio').then((module) => ({ default: module.Studio })))
@@ -50,6 +51,9 @@ function App() {
     const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     if (theme) theme.content = getComputedStyle(root).getPropertyValue(landing ? '--paper' : '--dark').trim()
   }, [motion, landing])
+  useEffect(() => {
+    if (motion) return animateFavicon()
+  }, [motion])
   useEffect(() => {
     const expired = () => {
       setSession(null)

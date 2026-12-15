@@ -16,7 +16,7 @@ import {
   WebGLRenderer,
   type Object3D,
 } from 'three'
-import { cardW, cardH, cardDepth, radius, rgbTexture } from './engraving'
+import { cardW, cardH, cardDepth, radius, rgbCycles, rgbTexture } from './engraving'
 import type { Finish } from './finish'
 import type { Rig } from './layout'
 import { bend, halfHeight } from './paper'
@@ -49,7 +49,7 @@ void main() {
   float x=surface.x, y=surface.y;
   #ifdef CARD
     // O percurso diagonal da luz continua no chanfro.
-    vec3 rgb=texture2D(rgbStrip,vec2(.79*x+.21*y-phase,.5)).rgb;
+    vec3 rgb=texture2D(rgbStrip,vec2((.79*x+.21*y)*${rgbCycles}-phase,.5)).rgb;
     float etching=1.-printInk.a;
     base+=rgb*etching;
     float mask=texture2D(brush,surface).a;
@@ -129,7 +129,7 @@ void main(){
   #ifdef CARD
     intensity+=.22*cos(p*18.)+.7*spot(p-.035,440.);
     intensity+=.83*spot(t-.51,2100.)+.8*spot(t-.93,1300.);
-    vec3 rgb=texture2D(rgbStrip,vec2(surface.x-phase,.5)).rgb;
+    vec3 rgb=texture2D(rgbStrip,vec2(surface.x*${rgbCycles}-phase,.5)).rgb;
     float channel=smoothstep(.47,.59,p)*(1.-smoothstep(.82,.93,p));
     metal=mix(metal,rgb,channel);
     intensity=mix(intensity,.91+.21*intensity,channel);

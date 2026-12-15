@@ -1,3 +1,4 @@
+import { brandPath } from './brand'
 import { spectrum } from './spectrum'
 
 // Desenhos próprios em coordenadas de fabricação, usados nos dois renderizadores.
@@ -48,9 +49,7 @@ function grain(c: Pen, strength: number) {
 }
 
 function ribbon(c: Pen, silver: boolean) {
-  const f = new Path2D(
-    'M10 29C19 6 21 2 39 2H63C59 14 57 18 44 18H27C20 18 14 22 10 29ZM1 56C9 33 13 24 28 24H50C46 35 43 40 33 40H25C18 40 21 52 1 56Z',
-  )
+  const f = new Path2D(brandPath)
   c.save()
   c.translate(62, 201)
   c.transform(2.68, 0, 0.51, 2.72, 0, 0)
@@ -100,16 +99,19 @@ export function rgbTexture() {
   return c.canvas
 }
 
-// Duas voltas do espectro para deslocar a luz no CSS sem repintar a gravura.
-// Em coordenadas da face, a fase varia 0,79 na largura e 0,21 na altura.
+// Voltas do espectro na diagonal do cartão, compartilhadas pela face e pelo chanfro.
+export const rgbCycles = 1.45
+
 export function rgbBand() {
   // Só há uma mudança suave de tom na vertical. O CSS interpola as amostras.
   const height = 64
-  const c = surface(Math.round(cardW + cardW / 0.79), height)
-  const x = 0.79 / cardW, y = 0.21 / height
-  const scale = 2 / (x * x + y * y)
+  // Uma volta extra permite deslocar a luz sem saltos ao reiniciar o ciclo.
+  const period = Math.round(cardW / (0.79 * rgbCycles))
+  const c = surface(cardW + period, height)
+  const x = 1 / period, y = 0.21 * rgbCycles / height
+  const scale = 3 / (x * x + y * y)
   const gradient = c.createLinearGradient(0, height, x * scale, height - y * scale)
-  c.fillStyle = metal(gradient, [...spectrum, ...spectrum.slice(1)])
+  c.fillStyle = metal(gradient, [...spectrum, ...spectrum.slice(1), ...spectrum.slice(1)])
   c.fillRect(0, 0, c.canvas.width, height)
   return c.canvas
 }

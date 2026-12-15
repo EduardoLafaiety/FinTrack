@@ -79,8 +79,7 @@ body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spe
 }
 
 .fan-card .brand {
-  --logo-tint: white 32%;
-  --logo-period: 5em;
+  --logo-shine: 27%;
   filter: drop-shadow(0 1px 2px #0b091a);
   font-size: 5.5cqi;
   line-height: 1;

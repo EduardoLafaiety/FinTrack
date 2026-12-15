@@ -29,7 +29,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { Category } from '../shared/types'
-import { connectSpectrum, spectrum } from './scene/spectrum'
+import { lightBrand } from './scene/brand'
 
 export { money } from './manage/money'
 export const date = (day: string) => day.split('-').reverse().join('/')
@@ -89,14 +89,6 @@ export function CategoryIcon({ category }: { category: Category }) {
       <Icon size={19} />
     </span>
   )
-}
-
-const logoColors = spectrum.map((color) => `color-mix(in srgb, ${color}, var(--logo-tint))`).join(', ')
-
-function lightBrand(element: HTMLSpanElement | null) {
-  if (!element) return
-  element.style.setProperty('--logo-colors', logoColors)
-  return connectSpectrum(element, (phase) => element.style.setProperty('--logo-phase', phase.toFixed(4)))
 }
 
 export function Brand() {

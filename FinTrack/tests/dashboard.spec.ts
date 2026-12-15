@@ -133,7 +133,7 @@ test('a capa e o painel dispensam botões de efeitos e preservam a preferência 
   const controls = page.getByRole('button', { name: /efeitos 3D/i })
   await expect(controls).toHaveCount(0)
   await page.getByRole('button', { name: 'Abrir menu' }).click()
-  await page.getByRole('button', { name: 'Retomar animações' }).click()
+  await page.getByRole('button', { name: 'Retomar Animações', exact: true }).click()
   await page.getByRole('button', { name: 'Fechar menu' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(art).toBeEnabled()
