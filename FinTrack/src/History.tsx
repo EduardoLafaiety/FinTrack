@@ -1,4 +1,4 @@
-import { useCallback, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useCallback, useId, useState, type CSSProperties, type PointerEvent } from 'react'
 import { ChevronLeft, ChevronRight, Download, SlidersHorizontal, Search, X } from 'lucide-react'
 import type { Account, Category, Entry, Filter, HistoryResult } from '../shared/types'
 import { api, request } from './api'
@@ -6,6 +6,7 @@ import type { ManageProps } from './model'
 import { date, Loading, money, Retry, months } from './ui'
 import { useResource } from './useResource'
 import { BandArt, Saldo } from './Art'
+import { RgbGradient } from './scene/RgbStroke'
 import { readFilter, period, go, historyUrl } from './navigation'
 import './ledger-motion.css'
 export { period } from './navigation'
@@ -75,8 +76,15 @@ export function Entries({
   previewDay?: (day?: string) => void
   filtered?: boolean
 }) {
+  const ink = useId()
   return (
     <div className={'entries' + (compact ? ' recent' : '')} data-filtered={filtered}>
+      {/* Os valores compartilham o mesmo gradiente, inclusive ao filtrar ou paginar. */}
+      <svg className="entry-gradients" aria-hidden="true">
+        <defs>
+          <RgbGradient id={ink} period={160} />
+        </defs>
+      </svg>
       {!compact && (
         <div className="entry entry-head eyebrow">
           <span>Data</span>
@@ -132,7 +140,7 @@ export function Entries({
             <span className="amount">
               {manage.hidden ? '••••••' : sign + money(item.amount)}
               <svg className="amount-ink" viewBox="0 0 160 12" preserveAspectRatio="none" aria-hidden="true">
-                <path pathLength="1" d="M9 10Q-10 8 28 5C62 2 114 0 157 6" />
+                <path stroke={`url(#${ink})`} pathLength="1" d="M9 10Q-10 8 28 5C62 2 114 0 157 6" />
               </svg>
             </span>
             {!compact && <ChevronRight />}

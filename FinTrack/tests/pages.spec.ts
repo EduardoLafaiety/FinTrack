@@ -28,6 +28,40 @@ test('desktop com filtros, edição e movimento compartilhado entre as páginas 
     expect(fits, 'Largura da página ' + name).toBe(true)
     if (name === 'Contas') await checkSpectrum('fan', motion)
     if (name === 'Orçamentos' || name === 'Recorrências') await checkSpectrum('dial', motion)
+    if (['Contas', 'Categorias', 'Orçamentos', 'Recorrências'].includes(name)) {
+      const ink = page.locator('.manage-ink .rgb-stroke')
+      await expect(ink).toHaveAttribute('mask', /^url\(#/)
+      await expect(ink).toHaveAttribute('stroke', /^url\(#/)
+      await checkGradient('.manage-ink', motion)
+    }
+    if (name === 'Categorias') {
+      await expect(page.locator('.mint-engraving ellipse').first()).toHaveCSS('stroke', /^url\(/)
+      await expect(page.locator('.mint-symbol path').first()).toHaveCSS('stroke', /^url\(/)
+      await checkGradient('.category-mint', motion)
+    }
+  }
+
+  async function checkGradient(container: string, motion: 'on' | 'off') {
+    const gradients = page.locator(container + ' linearGradient')
+    await expect(gradients.first()).toBeAttached()
+    for (const gradient of await gradients.all()) {
+      await expect(gradient).toHaveAttribute('gradientTransform', /\S/)
+      const colors = await gradient.locator('stop').evaluateAll((stops) =>
+        new Set(stops.map((stop) => getComputedStyle(stop).stopColor)).size,
+      )
+      expect(colors).toBeGreaterThan(2)
+      const before = (await gradient.getAttribute('gradientTransform'))!
+      if (motion === 'on') {
+        await expect(gradient).not.toHaveAttribute('gradientTransform', before)
+      } else {
+        await page.evaluate(async () => {
+          const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve))
+          await frame()
+          await frame()
+        })
+        expect(await gradient.getAttribute('gradientTransform')).toBe(before)
+      }
+    }
   }
 
   async function checkSpectrum(piece: 'fan' | 'dial', motion: 'on' | 'off') {
@@ -102,9 +136,13 @@ test('desktop com filtros, edição e movimento compartilhado entre as páginas 
     await test.step('Gravar a escolha da categoria ao abrir e voltar do histórico', async () => {
       await navigate('Categorias')
       await inspectEditor('Editar Alimentação', 'Nome da categoria', 'Alimentação')
+      const symbol = page.locator('.category-mint .mint-symbol')
+      await button('Alimentação').press('Space')
+      await expect(symbol).toHaveClass(/lucide-shopping-cart/)
       await button('Transporte').press('Space')
       await expect(button('Transporte')).toHaveAttribute('aria-pressed', 'true')
-      await expect(page.locator('.category-mint .mint-symbol')).toBeVisible()
+      await expect(symbol).toBeVisible()
+      await expect(symbol).toHaveClass(/lucide-car\b/)
       await button('Ver movimentações de Alimentação').press('Enter')
       await expect(page.getByText('1 registro', { exact: true })).toBeVisible()
       await expect(page).toHaveURL(new RegExp('categoryId=' + categoryId))

@@ -3,7 +3,7 @@ import { viewportPointer } from '../pointer'
 import { loadCurrency, type Currency } from './currency'
 import { buildFallback } from './fallback'
 import { Finish } from './finish'
-import { syncSpectrum } from './spectrum'
+import { spectrumPhase } from './spectrum'
 import {
   Rig,
   clamp,
@@ -222,10 +222,9 @@ function mount(host: HTMLDivElement) {
     real.style.opacity = String(currency.coin ? hero : 0)
     finish ??= new Finish(currency)
     engine ??= initialize(finish)
-    // A faixa RGB usa o relógio da cena, inclusive na pausa e ao sair da tela.
+    // O cartão acompanha o mesmo ciclo das linhas visíveis.
     const flowing = active && amount < 1
-    if (flowing) finish.phase = (finish.phase + Math.min(dt, 0.1) / 8) % 1
-    syncSpectrum(finish.phase)
+    if (flowing) finish.phase = spectrumPhase(now)
     const hit =
       pen && active
         ? engine.hit(

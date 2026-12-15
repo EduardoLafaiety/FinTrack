@@ -1,18 +1,15 @@
 .landing {
   --scroll: 0;
-  --ink: #212415;
+  --ink: var(--cover-ink);
+  --focus: var(--violet);
   color: var(--ink);
   background: var(--paper);
   overflow: clip;
-}
-.landing :focus-visible {
-  outline-color: currentColor;
 }
 .opening {
   position: relative;
   overflow: clip;
   background: var(--paper);
-  --signature: #45b62e;
 }
 .opening-wave {
   position: absolute;
@@ -20,7 +17,7 @@
   height: min(38%, 23vw);
   bottom: -2px;
   pointer-events: none;
-  color: #ccffb62e;
+  color: #d9ccff2e;
   transform-origin: bottom;
   transform: scaleY(.55);
 }
@@ -150,7 +147,7 @@
   margin-left: 0.22cqw;
 }
 .btn.demo {
-  background: #222514;
+  background: var(--cover-ink);
   color: var(--paper);
   border: 0;
   border-radius: 3px;
@@ -164,7 +161,7 @@
   width: 1em;
 }
 .landing .demo:hover {
-  background: #343a23;
+  background: #37334e;
 }
 .landing .demo-entry .error {
   color: #861b09;
@@ -188,7 +185,7 @@
   opacity: 1;
 }
 .landing .opening-art:focus-visible {
-  outline-color: var(--signature);
+  outline-color: var(--focus);
   outline-offset: -3px;
   border-radius: 5%;
 }
@@ -202,7 +199,7 @@
   filter: brightness(.82) saturate(1.15);
 }
 .opening-art .contours {
-  color: #555c492b;
+  color: #5e58772b;
   width: 160%;
   height: 126%;
   left: -18%;
@@ -230,14 +227,15 @@
 .questions,
 .landing footer,
 .public-menu {
-  background: var(--olive);
+  --focus: var(--primary);
+  background: var(--surface);
   color: var(--paper);
 }
 .features {
   overflow: hidden;
 }
 .features > .contours {
-  color: #b4b8a545;
+  color: #bcbcd045;
   mask-image: linear-gradient(transparent, #000 14%),
     linear-gradient(164deg, transparent, #000 20%, transparent 71%);
   mask-composite: intersect;
@@ -266,7 +264,6 @@
   left: 12%;
   bottom: -27%;
   pointer-events: none;
-  stroke: var(--signature);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 1;
@@ -322,6 +319,15 @@
   font-size: 5vw;
   letter-spacing: -0.06em;
   margin: 0.36em 0;
+}
+.preview-result .meter {
+  background: #d8d5e5;
+}
+.preview-result .meter i {
+  background: var(--violet);
+}
+.preview:has(.demo[aria-pressed='true']) .meter i {
+  background: #b84e21;
 }
 .preview-month {
   display: grid;
@@ -380,13 +386,8 @@
   border: 0;
 }
 .public-menu .square:hover {
-  color: var(--olive);
+  color: var(--surface);
   background: var(--paper);
-}
-.public-menu :focus-visible,
-.features :focus-visible,
-.questions :focus-visible {
-  outline-color: var(--primary);
 }
 .menu-body {
   display: grid;
@@ -438,13 +439,12 @@
   inset: -10% 0 auto -12%;
   width: 112%;
   height: 115%;
-  color: #f4f4ed42;
+  color: #f7f6fb42;
 }
 .menu-preview .preview-sketch {
   display: block;
   height: min(12vw, 19dvh);
   max-width: 100%;
-  stroke: var(--signature);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -822,7 +822,7 @@
   animation: ft-budget 0.45s var(--ease);
 }
 @keyframes ft-budget {
-  from { color: #408224; translate: 0 0.12em; }
+  from { color: var(--violet); translate: 0 0.12em; }
 }
 .landing[data-motion='on'] :is(.preview .link, .questions summary, .signin) svg,
 :root[data-motion='on'] .access-body .btn svg {
@@ -853,7 +853,6 @@
   top: 85%;
   pointer-events: none;
   stroke-width: 2;
-  stroke: var(--signature);
   stroke-linecap: round;
   stroke-dasharray: 1;
 }

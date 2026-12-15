@@ -23,11 +23,11 @@ html[data-motion='off'] .animate-bill {
   display: none;
 }
 .animate-bill:focus-visible {
-  outline: 2px solid var(--signature);
+  outline: 2px solid var(--focus);
   outline-offset: -3px;
 }
 .band-object .contours {
-  color: #cddd985c;
+  color: #cfbcff5c;
   inset: -18% -32%;
   width: 164%;
   height: 110%;
@@ -151,7 +151,7 @@ html[data-motion='off'] .animate-bill {
   transform-origin: left;
 }
 .plot-grid path {
-  stroke: #92967e;
+  stroke: var(--control-line);
   stroke-width: 1px;
 }
 .balance-line {
@@ -187,7 +187,7 @@ html[data-motion='off'] .animate-bill {
 .plot-point[data-active='true'] i {
   box-shadow:
     0 0 0 2px var(--dark),
-    0 0 0 4px #cfff0040,
+    0 0 0 4px #b69bff40,
     0 0 12px var(--primary);
   scale: 1.24;
   transform-origin: top left;
@@ -222,7 +222,7 @@ html[data-motion='off'] .animate-bill {
   bottom: 24px;
   white-space: nowrap;
   color: var(--ink);
-  background: var(--olive);
+  background: var(--surface);
   padding: 8px;
   border: 1px solid var(--line);
   font-size: 0.9rem;
@@ -246,6 +246,9 @@ html[data-motion='off'] .animate-bill {
   grid-column: 1/-1;
   color: var(--red);
   padding-bottom: 12px;
+}
+.limit-alert:has(small) .meter i {
+  background: var(--red);
 }
 .overview-grid.below {
   margin-top: 2.6vw;
@@ -424,12 +427,12 @@ html[data-motion='off'] .animate-bill {
   text-align: left;
   padding: 0 0.46vw;
   width: 100%;
-  border-bottom: 1px solid #959981;
+  border-bottom: 1px solid var(--control-line);
   min-height: clamp(54px, 4.32vw, 85px);
 }
 .entry-head {
   border-top: 1px solid var(--muted);
-  color: #d3d6b9;
+  color: #d4d3e1;
 }
 .entry-row {
   position: relative;
@@ -449,7 +452,7 @@ html[data-motion='off'] .animate-bill {
   font-weight: 690;
 }
 .entry-cat {
-  color: #eef0e6;
+  color: #ecebf5;
 }
 .entry-row > svg {
   justify-self: end;
@@ -462,7 +465,7 @@ html[data-motion='off'] .animate-bill {
   inset: 0 -0.6vw 0 -1.1vw;
   border-radius: 4px;
   border-left: 4px solid var(--primary);
-  background: #e9f45021;
+  background: #b69bff21;
   pointer-events: none;
 }
 .entry-row:focus-visible {
@@ -478,7 +481,7 @@ html[data-motion='off'] .animate-bill {
   color: var(--primary);
 }
 .entry-row.transfer :is(.entry-cat, .amount) {
-  color: #c6cca7;
+  color: #c9c8dd;
 }
 .entries.recent {
   margin-top: 1vw;
@@ -487,7 +490,7 @@ html[data-motion='off'] .animate-bill {
   grid-template-columns: minmax(0, 1fr) auto;
   min-height: 4.32vw;
   padding: 0;
-  border-color: #888d76;
+  border-color: var(--control-line);
   font-size: clamp(1rem, 1.53vw, 1.9rem);
 }
 .recent .entry-row :is(.entry-name, .amount) {
@@ -558,7 +561,7 @@ td:last-child {
   height: 6px;
   margin-top: 6px;
   border-radius: 0;
-  background: #464c3c;
+  background: var(--meter-track);
 }
 .bar-data.expense i {
   background: var(--paper);

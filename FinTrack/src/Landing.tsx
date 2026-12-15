@@ -106,7 +106,9 @@ function MenuPublic({
         <div key={index} className="menu-preview" aria-hidden="true">
           <Contours />
           <svg viewBox="0 0 300 145" className="preview-sketch" fill="none">
-            <path d={sketches[index]} pathLength="1" />
+            <RgbStroke period={300} tips={[]}>
+              <path d={sketches[index]} pathLength="1" />
+            </RgbStroke>
           </svg>
           <span className="eyebrow">0{index + 1}</span>
           <p>{sections[index][2]}</p>
@@ -258,13 +260,15 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
     <main className="landing" tabIndex={-1} ref={page} data-motion={motion ? 'on' : 'off'}>
       <div className="opening" id="topo">
         <svg className="opening-wave" viewBox="0 0 1600 320" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 292C660 292 780 40 1600 40V320H0Z" fill="var(--olive)" />
+          <path d="M0 292C660 292 780 40 1600 40V320H0Z" fill="var(--surface)" />
           <g fill="none" stroke="currentColor">
             {Array.from({ length: 13 }, (_, index) => (
               <path key={index} d={`M0 ${292 + index * 2} C660 ${292 + index * 2} 780 ${40 + index * 17} 1600 ${40 + index * 17}`} />
             ))}
           </g>
-          <path d="M0 292C660 292 780 40 1600 40" fill="none" stroke="var(--signature)" strokeWidth="3" />
+          <RgbStroke period={1600} tips={[[0, 292, 112], [1600, 40, 112]]}>
+            <path d="M0 292C660 292 780 40 1600 40" fill="none" strokeWidth="3" />
+          </RgbStroke>
         </svg>
         <div className="opening-grid">
           <header className="public-header">
@@ -344,7 +348,9 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
         <h2>
           <span>Entra</span> <em>e sai.</em>
           <svg className="features-ink" viewBox="0 0 640 140" fill="none" aria-hidden="true">
-            <path pathLength="1" d="M92 96 C-56 119 41 56 244 90 S592 111 619 50 C632 18 535 23 502 42" />
+            <RgbStroke period={640} tips={[[92, 96, 17], [502, 42, 40]]}>
+              <path pathLength="1" d="M92 96 C-56 119 41 56 244 90 S592 111 619 50 C632 18 535 23 502 42" />
+            </RgbStroke>
           </svg>
         </h2>
         <div className="feature-notes">

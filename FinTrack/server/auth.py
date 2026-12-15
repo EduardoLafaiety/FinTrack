@@ -27,17 +27,17 @@ _DEMO_SECONDS = 30 * 86400
 _HASH_SLOTS = BoundedSemaphore(4)
 
 _DEFAULT_CATEGORIES = (
-    ("INCOME", "Salário", "briefcase-business", "#D2FF00"),
-    ("INCOME", "Freelance", "laptop", "#B4B8A5"),
+    ("INCOME", "Salário", "briefcase-business", "#B69BFF"),
+    ("INCOME", "Freelance", "laptop", "#B9B8CC"),
     ("INCOME", "Rendimentos", "trending-up", "#C98726"),
     ("INCOME", "Outras receitas", "plus", "#8154CB"),
-    ("EXPENSE", "Moradia", "house", "#B4B8A5"),
+    ("EXPENSE", "Moradia", "house", "#B9B8CC"),
     ("EXPENSE", "Alimentação", "shopping-cart", "#FF5599"),
     ("EXPENSE", "Transporte", "car", "#C98726"),
-    ("EXPENSE", "Lazer", "clapperboard", "#D2FF00"),
+    ("EXPENSE", "Lazer", "clapperboard", "#B69BFF"),
     ("EXPENSE", "Saúde", "heart-pulse", "#8154CB"),
-    ("EXPENSE", "Compras", "shopping-bag", "#4D926E"),
-    ("EXPENSE", "Educação", "graduation-cap", "#23888F"),
+    ("EXPENSE", "Compras", "shopping-bag", "#CE69CB"),
+    ("EXPENSE", "Educação", "graduation-cap", "#379BD9"),
     ("EXPENSE", "Outras despesas", "ellipsis", "#625F9C"),
 )
 

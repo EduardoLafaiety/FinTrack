@@ -78,7 +78,7 @@
 }
 .workspace nav a[aria-current] {
   background: var(--primary);
-  color: #090b07;
+  color: var(--dark);
   font-weight: 730;
 }
 .workspace nav a:not([aria-current]):is(:hover, :focus-visible),
@@ -157,7 +157,7 @@
   width: 2.6em;
   height: 2.6em;
   background: var(--primary);
-  color: #111205;
+  color: var(--dark);
   font-weight: 800;
   letter-spacing: -0.065em;
 }
@@ -305,7 +305,7 @@
   font-size: 1.75rem;
   box-shadow:
     inset 1px 1px 0 #fff,
-    inset -1px -3px 0 #8da121;
+    inset -1px -3px 0 #7555b4;
 }
 .profile-actions p {
   line-height: 1.45;
@@ -355,7 +355,7 @@
   margin: 2.5vh auto;
 }
 .access-object .contours {
-  color: #eef5c140;
+  color: #daccff40;
   inset: -20% -35%;
   width: 170%;
   height: 140%;
@@ -522,7 +522,7 @@
     bottom: max(env(safe-area-inset-bottom), 16px);
     inset-inline: 4vw;
     padding: 0.9em 1.1em;
-    border: 1px solid #5e7223;
+    border: 1px solid #8063bc;
     box-shadow: 0 0 0 16px var(--dark);
   }
   .toast {
@@ -642,7 +642,7 @@
   animation-direction: normal;
 }
 /* O recorte repete as duas diagonais do F. A folga entre as duas
-   máscaras revela a camada lima, sem cobrir a cena 3D compartilhada. */
+   máscaras revela a camada lilás, sem cobrir a cena 3D compartilhada. */
 :root:is([data-cut='section'], [data-cut='access'], [data-cut='enter'], [data-cut='home'])::view-transition-image-pair(root) {
   background: var(--primary);
 }
@@ -685,7 +685,7 @@
   animation: sign 1.1s cubic-bezier(.3,.04,.16,1) .08s both;
 }
 .band-stroke .rgb-stroke {
-  filter: drop-shadow(0 0 4px #f3ffff45);
+  filter: drop-shadow(0 0 4px #eee9ff45);
 }
 .workspace[data-motion='on'] .quick {
   overflow: hidden;
@@ -701,7 +701,7 @@
   width: 26%;
   pointer-events: none;
   transform: skewX(-19deg);
-  background: linear-gradient(90deg, transparent, #fffff973, transparent);
+  background: linear-gradient(90deg, transparent, #fbfaff73, transparent);
 }
 .workspace[data-motion='on'] .quick:is(:hover,:focus-visible)::after {
   animation: quick-shine .56s var(--ease);

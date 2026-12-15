@@ -1,38 +1,42 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { connectSpectrum, spectrum } from './spectrum'
 
-interface Props {
+interface Range {
   period: number
   origin?: number
+}
+
+interface Props extends Range {
   // Ponta e alcance do fade no mesmo sistema de coordenadas da curva.
   tips: [number, number, number][]
   children: ReactNode
 }
 
-export function RgbStroke({ period, origin = 0, tips, children }: Props) {
-  const id = useId()
+export function RgbGradient({ id, period, origin = 0 }: Range & { id: string }) {
   const gradient = useRef<SVGLinearGradientElement>(null)
   useLayoutEffect(() => connectSpectrum(gradient.current!, period), [period])
   return (
+    <linearGradient
+      id={id}
+      ref={gradient}
+      gradientUnits="userSpaceOnUse"
+      x1={origin}
+      x2={origin + period}
+      spreadMethod="repeat"
+    >
+      {spectrum.map((color, i) => (
+        <stop key={i} offset={i / (spectrum.length - 1)} stopColor={color} />
+      ))}
+    </linearGradient>
+  )
+}
+
+export function RgbStroke({ period, origin, tips, children }: Props) {
+  const id = useId()
+  return (
     <>
       <defs>
-        <linearGradient
-          id={id}
-          ref={gradient}
-          gradientUnits="userSpaceOnUse"
-          x1={origin}
-          x2={origin + period}
-          spreadMethod="repeat"
-        >
-          {spectrum.map((color, i) => (
-            <stop
-              key={i}
-              offset={i / (spectrum.length - 1)}
-              stopColor={color}
-              stopOpacity={0.81 + 0.19 * Math.cos(2 * Math.PI * i / (spectrum.length - 1))}
-            />
-          ))}
-        </linearGradient>
+        <RgbGradient id={id} period={period} origin={origin} />
         <radialGradient id={id + '-fade'}>
           <stop offset="0" stopOpacity="1" />
           <stop offset=".5" stopOpacity=".36" />

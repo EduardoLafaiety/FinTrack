@@ -4,6 +4,7 @@ import type { Kind } from '../../shared/types'
 import type { Editor, ManageProps } from '../model'
 import { api, ApiException } from '../api'
 import { date, Modal, monthLabel } from '../ui'
+import { RgbStroke } from '../scene/RgbStroke'
 import { EditorFields, missingItem } from './EditorFields'
 import { Field, type Errors, readFields } from './fields'
 import { entryTypes } from './labels'
@@ -249,6 +250,11 @@ function EditorDialog(props: ManageProps & { editor: Editor }) {
                 {transaction.destinationId && <> → {accountName(transaction.destinationId)}</>} ·{' '}
                 {date(transaction.date)}
               </p>
+              <svg className="detail-ink" viewBox="0 0 400 2" preserveAspectRatio="none" aria-hidden="true">
+                <RgbStroke period={400} tips={[[0, 1, 18], [400, 1, 46]]}>
+                  <path d="M0 1H400" strokeWidth="2" />
+                </RgbStroke>
+              </svg>
             </div>
           )}
           <form className="form" noValidate onSubmit={save}>

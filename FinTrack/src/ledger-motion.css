@@ -1,4 +1,14 @@
 /* A linha do extrato e sua contrapartida no painel usam a mesma luz. */
+.entries {
+  position: relative;
+}
+.entry-gradients {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .entries .entry-row {
   isolation: isolate;
 }
@@ -15,8 +25,8 @@
 .entries .entry-row:is(:hover, :focus-visible, :active)::before {
   opacity: 1;
   background:
-    radial-gradient(ellipse 185px 160% at var(--row-light, 50%) 65%, #e5ff5621, transparent),
-    linear-gradient(105deg, #e7fc521f, #e4ff650b 80%, #e7fc521a);
+    radial-gradient(ellipse 185px 160% at var(--row-light, 50%) 65%, #c8b2ff24, transparent),
+    linear-gradient(105deg, #b69bff1f, #b69bff0b 80%, #b69bff1a);
 }
 .entries .amount {
   position: relative;
@@ -28,7 +38,7 @@
   left: 0;
   top: 100%;
   fill: none;
-  stroke: var(--signature);
+  mask-image: linear-gradient(to right, transparent, #000 15%, #000 83%, transparent);
   stroke-width: 2px;
   stroke-linecap: round;
   pointer-events: none;
@@ -48,7 +58,7 @@
 .plot-guide {
   position: absolute;
   inset-block: 0;
-  border-left: 1px dashed #e3ff71a1;
+  border-left: 1px dashed #cbb8ffa1;
   pointer-events: none;
 }
 .balance-plot .plot-callout span {
@@ -66,7 +76,7 @@
   opacity: 0;
 }
 .balance-plot .plot-grid path {
-  stroke: #898f768f;
+  stroke: #9692ad80;
 }
 .balance-plot .plot-label[data-highlighted='true']::before {
   border-color: currentColor;
@@ -107,8 +117,7 @@
 .workspace[data-motion='on'] .search {
   position: relative;
 }
-.workspace[data-motion='on'] .search::after,
-.workspace[data-motion='on'] .transaction-context::after {
+.workspace[data-motion='on'] .search::after {
   content: '';
   position: absolute;
   inset: auto 0 -2px;
@@ -116,8 +125,6 @@
   background: var(--primary);
   transform-origin: left;
   pointer-events: none;
-}
-.workspace[data-motion='on'] .search::after {
   transition: scale 270ms var(--ease);
   scale: 0 1;
 }
@@ -128,18 +135,24 @@
 .workspace[data-motion='on'] .transaction-detail .form {
   animation: ledger-arrive 270ms var(--ease) backwards;
 }
-.workspace[data-motion='on'] .transaction-context {
+.transaction-context {
   position: relative;
 }
-.workspace[data-motion='on'] .transaction-context::after {
-  background: linear-gradient(to right, var(--signature), transparent 92%);
+.transaction-context .detail-ink {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  left: 0;
+  bottom: -1px;
+}
+.workspace[data-motion='on'] .transaction-context .detail-ink {
   animation: ledger-sweep 460ms var(--ease) 130ms backwards;
 }
 .workspace[data-motion='on'] .transaction-detail .form {
   animation-delay: 125ms;
 }
 .workspace[data-motion='on'] .balance-line {
-  filter: drop-shadow(0 2px 4px #d2ff0038);
+  filter: drop-shadow(0 2px 4px #b69bff45);
 }
 .workspace[data-motion='on'] .plot-wash {
   animation: ledger-sweep 560ms var(--ease);

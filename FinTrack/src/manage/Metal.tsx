@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { Tag } from 'lucide-react'
 import type { Category } from '../../shared/types'
 import { viewportPointer } from '../pointer'
+import { RgbGradient, RgbStroke } from '../scene/RgbStroke'
 import { spectrum } from '../scene/spectrum'
 import { categoryIcons } from '../ui'
 import './metal.css'
@@ -40,13 +41,14 @@ export function Ink() {
       fill="none"
       preserveAspectRatio="none"
     >
-      <path
-        d="M127 23 Q-8 42 8 23 C46 1 309 -3 415 23"
-        stroke="var(--signature)"
-        strokeWidth="3"
-        strokeLinecap="round"
-        pathLength="1"
-      />
+      <RgbStroke period={420} tips={[[127, 23, 14], [415, 23, 40]]}>
+        <path
+          d="M127 23 Q-8 42 8 23 C46 1 309 -3 415 23"
+          strokeWidth="3.6"
+          strokeLinecap="round"
+          pathLength="1"
+        />
+      </RgbStroke>
     </svg>
   )
 }
@@ -102,11 +104,15 @@ export function CardFan({ selected, name }: { selected?: string; name?: string }
 
 // O relevo é decorativo. A lista contém os nomes e todos os controles.
 export function Mint({ item }: { item?: Category }) {
+  const id = useId()
   const Icon = item && Object.hasOwn(categoryIcons, item.icon) ? categoryIcons[item.icon] : Tag
   return (
     <div className="category-mint" aria-hidden="true" key={item?.id}>
-      <div className="mint-face" style={{ color: item?.color ?? 'var(--primary)' }}>
-        <svg viewBox="0 0 200 200" className="mint-engraving" fill="none" stroke="currentColor">
+      <div className="mint-face">
+        <svg viewBox="0 0 200 200" className="mint-engraving" fill="none" stroke={`url(#${id})`}>
+          <defs>
+            <RgbGradient id={id} period={210} />
+          </defs>
           <circle cx="100" cy="100" r="93" strokeWidth="2" />
           <circle cx="100" cy="100" r="88" strokeWidth="5" strokeDasharray="1 3" />
           {Array.from({ length: 44 }, (_, i) => (
@@ -122,7 +128,11 @@ export function Mint({ item }: { item?: Category }) {
           ))}
           <circle cx="100" cy="100" r="57" strokeWidth="1.25" />
         </svg>
-        <Icon strokeWidth={2.3} className="mint-symbol" />
+        <Icon strokeWidth={2.3} className="mint-symbol" stroke={`url(#${id}-symbol)`}>
+          <defs>
+            <RgbGradient id={id + '-symbol'} period={32} origin={-4} />
+          </defs>
+        </Icon>
       </div>
     </div>
   )

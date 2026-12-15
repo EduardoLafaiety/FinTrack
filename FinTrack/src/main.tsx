@@ -15,6 +15,7 @@ import { Loading, Retry } from './ui'
 import { useResource } from './useResource'
 import { currentPathname, go, routeHref, useRoute } from './navigation'
 import { useSettings } from './motion'
+import { setSpectrumMotion } from './scene/spectrum'
 
 const Studio = lazy(() => import('./scene/Studio').then((module) => ({ default: module.Studio })))
 async function restore() {
@@ -44,7 +45,10 @@ function App() {
   useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.motion = motion ? 'on' : 'off'
-    root.dataset.appearance = landing ? 'paper' : 'olive'
+    setSpectrumMotion(motion)
+    root.dataset.appearance = landing ? 'paper' : 'graphite'
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (theme) theme.content = getComputedStyle(root).getPropertyValue(landing ? '--paper' : '--dark').trim()
   }, [motion, landing])
   useEffect(() => {
     const expired = () => {

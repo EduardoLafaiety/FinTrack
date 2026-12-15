@@ -136,12 +136,12 @@ dialog:has(.transaction-detail) .section-head {
 }
 .editor-type :checked + span,
 .editor-swatch:not(.editor-palette) :checked + span {
-  color: #111112;
+  color: var(--dark);
   background: var(--primary);
 }
 .editor-type :focus-visible + span,
 .editor-swatch :focus-visible + span {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
   position: relative;
   z-index: 1;
@@ -173,14 +173,14 @@ dialog:has(.transaction-detail) .section-head {
   border-radius: 50%;
 }
 .editor-palette svg {
-  background: #151710;
+  background: var(--dark);
   color: #fff;
   border-radius: 50%;
   padding: 2px;
 }
 .editor-palette :checked + span {
   box-shadow:
-    0 0 0 2px #111112,
+    0 0 0 2px var(--dark),
     0 0 0 4px var(--ink);
 }
 .editor-help,

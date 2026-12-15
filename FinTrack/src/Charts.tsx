@@ -4,6 +4,7 @@ import type { Summary } from '../shared/types'
 import type { ManageProps } from './model'
 import { date, money, monthLabel } from './ui'
 import { period } from './navigation'
+import { RgbGradient, RgbStroke } from './scene/RgbStroke'
 
 type ChartProps = { summary: Summary; manage: ManageProps }
 
@@ -64,6 +65,7 @@ export function BalanceGraph({
               <path key={y} d={'M0 ' + y + 'H100'} vectorEffect="non-scaling-stroke" />
             ))}
             <defs>
+              <RgbGradient id={fillId + '-line'} period={100} />
               <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1">
                 <stop stopColor="currentColor" stopOpacity=".23" />
                 <stop offset="1" stopColor="currentColor" stopOpacity="0" />
@@ -80,7 +82,7 @@ export function BalanceGraph({
             <polyline
               className="balance-line"
               fill="none"
-              stroke="currentColor"
+              stroke={`url(#${fillId}-line)`}
               vectorEffect="non-scaling-stroke"
               pathLength={1}
               points={line}
@@ -138,7 +140,9 @@ export function BalanceGraph({
               aria-hidden="true"
             >
               <svg viewBox="0 0 50 35" fill="none" className="pointer-ink">
-                <path d="M1 34Q6 2 49 3" />
+                <RgbStroke period={50} tips={[[1, 34, 6], [49, 3, 7]]}>
+                  <path d="M1 34Q6 2 49 3" />
+                </RgbStroke>
               </svg>
               <span style={{ transform: 'translateX(-' + current.x + '%)' }}>
                 {date(current.day)} · {money(current.balance)}

@@ -7,13 +7,13 @@
     { "name": "Reserva", "type": "SAVINGS", "initialBalance": 300000 }
   ],
   "categories": [
-    { "type": "INCOME", "name": "Trabalho", "icon": "briefcase-business", "color": "#D2FF00" },
-    { "type": "INCOME", "name": "Rendimentos", "icon": "trending-up", "color": "#4D926E" },
+    { "type": "INCOME", "name": "Trabalho", "icon": "briefcase-business", "color": "#B69BFF" },
+    { "type": "INCOME", "name": "Rendimentos", "icon": "trending-up", "color": "#CE69CB" },
     { "type": "INCOME", "name": "Outras receitas", "icon": "plus", "color": "#625F9C" },
-    { "type": "EXPENSE", "name": "Moradia", "icon": "house", "color": "#B4B8A5" },
-    { "type": "EXPENSE", "name": "Alimentação", "icon": "shopping-cart", "color": "#D2FF00" },
+    { "type": "EXPENSE", "name": "Moradia", "icon": "house", "color": "#B9B8CC" },
+    { "type": "EXPENSE", "name": "Alimentação", "icon": "shopping-cart", "color": "#B69BFF" },
     { "type": "EXPENSE", "name": "Transporte", "icon": "car", "color": "#FF5599" },
-    { "type": "EXPENSE", "name": "Lazer", "icon": "clapperboard", "color": "#23888F" },
+    { "type": "EXPENSE", "name": "Lazer", "icon": "clapperboard", "color": "#379BD9" },
     { "type": "EXPENSE", "name": "Saúde", "icon": "heart-pulse", "color": "#8154CB" },
     { "type": "EXPENSE", "name": "Outras despesas", "icon": "ellipsis", "color": "#C98726" }
   ],

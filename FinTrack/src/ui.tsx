@@ -82,7 +82,7 @@ export function CategoryIcon({ category }: { category: Category }) {
       className="category-icon"
       style={{
         background: category.color + '29',
-        color: 'color-mix(in srgb, ' + category.color + ' 68%, #f4f4ed)',
+        color: 'color-mix(in srgb, ' + category.color + ' 68%, var(--paper))',
       }}
     >
       <Icon size={19} />

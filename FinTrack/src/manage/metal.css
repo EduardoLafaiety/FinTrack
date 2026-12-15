@@ -39,7 +39,7 @@
       transparent 82%
     ),
     repeating-linear-gradient(-7deg, #fff0 0 1px, #ffffff10 1px 2px, #0002 2px 3px),
-    linear-gradient(145deg, #30302f 24%, #141310 55%, #3a3b31 97%);
+    linear-gradient(145deg, #303039 24%, #14141b 55%, #3c3a46 97%);
   transform: rotateX(14deg) rotateY(9deg) rotateZ(-6deg);
 }
 
@@ -163,7 +163,10 @@ body:has(dialog[open]) .workspace[data-motion='on'] :is(.fan-spectrum, .dial-spe
   position: absolute;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 1px 1px #27231a);
+  filter: drop-shadow(0 1px 1px #1b112c);
+}
+.mint-engraving {
+  transform: rotate(-24deg);
 }
 
 .mint-symbol {
