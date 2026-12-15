@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { today } from '../server/calendar.js'
-import { prisma } from '../server/db.js'
+import { cleanup } from './cleanup.js'
 import type { Category } from '../shared/types.js'
 
 test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
@@ -166,6 +166,6 @@ test('desktop com filtros, edição e movimento compartilhado entre as páginas 
       await expect(page.locator('.category-mint')).toHaveCSS('animation-name', 'none')
     })
   } finally {
-    await prisma.user.deleteMany({ where: { email } })
+    await cleanup(email)
   }
 })

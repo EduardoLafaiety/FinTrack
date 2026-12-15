@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { prisma } from '../server/db.js'
+import { cleanup } from './cleanup.js'
 import { today } from '../server/calendar.js'
 import type { Category } from '../shared/types.js'
 
@@ -130,6 +130,6 @@ test('login, teclado, período, CSV filtrado além da página e alteração de s
       await expect(balance).toHaveText('-R$ 130,00')
     })
   } finally {
-    await prisma.user.deleteMany({ where: { email } })
+    await cleanup(email)
   }
 })

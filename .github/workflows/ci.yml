@@ -37,6 +37,11 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: FinTrack/package-lock.json
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: FinTrack/uv.lock
+      - run: uv sync --locked
       - run: npm ci
       - run: npm run db:migrate
       - run: npm run db:seed

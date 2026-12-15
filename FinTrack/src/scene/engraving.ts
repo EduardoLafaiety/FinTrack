@@ -1,3 +1,5 @@
+import { spectrum } from './spectrum'
+
 // Desenhos próprios em coordenadas de fabricação, usados nos dois renderizadores.
 export const cardW = 1074
 export const cardH = 632
@@ -83,18 +85,52 @@ function ribbon(c: Pen) {
   c.restore()
 }
 
+export function rgbTexture() {
+  const c = surface(512, 1)
+  c.fillStyle = metal(c.createLinearGradient(0, 0, 512, 0), spectrum)
+  c.fillRect(0, 0, 512, 1)
+  return c.canvas
+}
+
+// Duas voltas do espectro para deslocar a luz no CSS sem repintar a gravura.
+// Em coordenadas da face, a fase varia 0,79 na largura e 0,21 na altura.
+export function rgbBand() {
+  // Só há uma mudança suave de tom na vertical. O CSS interpola as amostras.
+  const height = 64
+  const c = surface(Math.round(cardW + cardW / 0.79), height)
+  const x = 0.79 / cardW, y = 0.21 / height
+  const scale = 2 / (x * x + y * y)
+  const gradient = c.createLinearGradient(0, height, x * scale, height - y * scale)
+  c.fillStyle = metal(gradient, [...spectrum, ...spectrum.slice(1)])
+  c.fillRect(0, 0, c.canvas.width, height)
+  return c.canvas
+}
+
 function guilloche(c: Pen, silver: boolean) {
   c.save()
-  c.clip(new Path2D('M-10 604 C470 296 835 475 1100 -65 L1100 680 H-10Z'))
+  const wave = new Path2D('M-10 604 C470 296 835 475 1100 -65 L1100 680 H-10Z')
+  // A gravação recorta o grafite para revelar a luz por baixo. O canal alfa
+  // conserva as linhas finas mesmo quando a câmera se afasta do cartão.
+  if (!silver) {
+    c.globalCompositeOperation = 'destination-out'
+    c.shadowBlur = 44
+    c.shadowColor = '#000a'
+    c.lineWidth = 3
+    c.strokeStyle = '#fff'
+    c.stroke(wave)
+    c.shadowBlur = 0
+    c.shadowColor = 'transparent'
+  }
+  c.clip(wave)
   c.fillStyle = metal(
     c.createLinearGradient(56, 651, 1000, 270),
     silver
       ? ['#fffbec', '#85836f', '#eae7cf', '#aba895']
-      : ['#a5bf07', '#606612', '#2c3314', '#646808', '#212613', '#575d04'],
+      : ['#ffffff8c', '#ffffff4d', '#ffffff1f', '#ffffff4f', '#ffffff18', '#ffffff4d'],
   )
   c.fillRect(0, 0, cardW, cardH)
   c.lineWidth = 1.38
-  c.strokeStyle = silver ? '#141815' : '#e5ff00'
+  c.strokeStyle = silver ? '#141815' : '#fff'
   // Faixas entrelaçadas com espaçamento crescente até a borda inferior.
   for (let i = 0; i < 67; i++) {
     const t = i / 66
@@ -103,7 +139,7 @@ function guilloche(c: Pen, silver: boolean) {
     c.bezierCurveTo(455 + t * 215, 300 + t * 990, 838 + t * 152, 470 - t * 450, 1105, -75 + t * 770)
     c.stroke()
   }
-  c.strokeStyle = silver ? '#363823' : '#e5ff00'
+  c.strokeStyle = silver ? '#363823' : '#fff'
   c.lineWidth = 1.05
   for (let i = 0; i < 57; i++) {
     const t = i / 56

@@ -195,6 +195,12 @@
 .orbit-front {
   opacity: calc(1 - var(--scroll) * 3);
 }
+.mobile-ink {
+  display: none;
+}
+.opening .rgb-stroke {
+  filter: brightness(.82) saturate(1.15);
+}
 .opening-art .contours {
   color: #555c492b;
   width: 160%;
@@ -593,15 +599,13 @@
   .opening-art .orbit-back {
     display: none;
   }
-  .cover-type h1 em::after {
-    content: '';
+  .cover-type h1 .mobile-ink {
+    display: block;
     position: absolute;
     bottom: -8%;
     left: 11%;
-    right: 1%;
-    height: 10%;
-    border-radius: 50%;
-    border-top: 3px solid var(--signature);
+    width: 88%;
+    height: 15%;
     rotate: -3deg;
   }
   .intro-section,

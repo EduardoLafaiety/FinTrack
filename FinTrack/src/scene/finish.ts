@@ -12,9 +12,11 @@ export class Finish {
   dollar = coinSurface(false)
   real = coinSurface(true)
   mask = surface(384, 224)
+  phase = 0
   fade = 0
   version = 0
   private last?: UV
+  private halo?: CanvasRenderingContext2D
 
   stamp(hit: UV | undefined, dt: number) {
     if (!hit && !this.fade) return
@@ -54,11 +56,25 @@ export class Finish {
   }
 
   // O modo de compatibilidade usa o mesmo acabamento e a mesma máscara UV.
-  blend(to: CanvasRenderingContext2D, amount: number) {
+  blend(to: CanvasRenderingContext2D, amount: number, band: HTMLCanvasElement, offset: number) {
     to.globalCompositeOperation = 'source-over'
     to.drawImage(this.platinum, 0, 0)
     to.globalCompositeOperation = 'destination-in'
     to.drawImage(this.mask.canvas, 0, 0, cardW * 2, cardH * 2)
+    if (this.fade > 0 && amount < 1) {
+      // Isole a transição da máscara para iluminar só a borda do pincel.
+      const mask = this.mask.canvas
+      this.halo ??= surface(mask.width, mask.height)
+      const halo = this.halo
+      halo.globalCompositeOperation = 'copy'
+      halo.drawImage(mask, 0, 0)
+      halo.globalCompositeOperation = 'source-in'
+      halo.drawImage(band, offset, 0, cardW, band.height, 0, 0, mask.width, mask.height)
+      halo.globalCompositeOperation = 'destination-out'
+      halo.drawImage(mask, 0, 0)
+      to.globalCompositeOperation = 'lighter'
+      to.drawImage(halo.canvas, 0, 0, cardW * 2, cardH * 2)
+    }
     to.globalCompositeOperation = 'source-over'
     to.globalAlpha = amount
     to.drawImage(this.platinum, 0, 0)

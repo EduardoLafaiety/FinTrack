@@ -6,6 +6,7 @@ import { Brand, Modal } from './ui'
 import { go, routeHref } from './navigation'
 import { initialsFor, type Settings } from './motion'
 import { Contours } from './Art'
+import { RgbStroke } from './scene/RgbStroke'
 
 export function Demo({ done, label = 'Entrar' }: { done: (user: User) => void; label?: string }) {
   const [pending, setPending] = useState(false)
@@ -173,7 +174,9 @@ export function Access({ done, create }: { done: (user: User) => void; create: b
           <em>
             sob controle.
             <svg aria-hidden="true" viewBox="0 0 320 30" fill="none">
-              <path pathLength="1" d="M83 17 C18 34 1 16 103 10 C182 5 234 23 311 5" />
+              <RgbStroke period={320} tips={[[83, 17, 16], [311, 5, 32]]}>
+                <path pathLength="1" d="M83 17 C18 34 1 16 103 10 C182 5 234 23 311 5" />
+              </RgbStroke>
             </svg>
           </em>
         </p>

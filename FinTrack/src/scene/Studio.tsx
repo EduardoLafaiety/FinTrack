@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { viewportPointer } from '../pointer'
 import { buildFallback } from './fallback'
 import { Finish } from './finish'
+import { syncSpectrum } from './spectrum'
 import {
   Rig,
   clamp,
@@ -213,6 +214,10 @@ function mount(host: HTMLDivElement) {
     real.style.opacity = String(hero)
     finish ??= new Finish()
     engine ??= initialize(finish)
+    // A faixa RGB usa o relógio da cena, inclusive na pausa e ao sair da tela.
+    const flowing = active && amount < 1
+    if (flowing) finish.phase = (finish.phase + Math.min(dt, 0.1) / 8) % 1
+    syncSpectrum(finish.phase)
     const hit =
       pen && active
         ? engine.hit(
@@ -230,8 +235,8 @@ function mount(host: HTMLDivElement) {
       finish.fade > 0 ||
       amount !== reveal ||
       (active && Math.abs(x - targetX) + Math.abs(y - targetY) > 0.001)
-    idle = breathing && !animating
-    if (animating || breathing) frame = requestAnimationFrame(draw)
+    idle = (breathing || flowing) && !animating
+    if (animating || breathing || flowing) frame = requestAnimationFrame(draw)
   }
 
   function release() {

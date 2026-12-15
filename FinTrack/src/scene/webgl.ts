@@ -8,13 +8,14 @@ import {
   Matrix4,
   Mesh,
   Raycaster,
+  RepeatWrapping,
   Scene,
   ShaderMaterial,
   Vector2,
   WebGLRenderer,
   type Object3D,
 } from 'three'
-import { cardW, cardH, cardDepth, radius } from './engraving'
+import { cardW, cardH, cardDepth, radius, rgbTexture } from './engraving'
 import type { Finish } from './finish'
 import type { Rig } from './layout'
 
@@ -35,13 +36,20 @@ uniform float sweep;
 #ifdef CARD
 uniform sampler2D silver;
 uniform sampler2D brush;
+uniform sampler2D rgbStrip;
+uniform float phase;
 uniform float reveal;
 #endif
 float glint(float d,float spread) { return exp(-d*d/spread); }
 void main() {
-  vec3 base=texture2D(printMap,surface).rgb;
+  vec4 printInk=texture2D(printMap,surface);
+  vec3 base=printInk.rgb;
   float x=surface.x, y=surface.y;
   #ifdef CARD
+    // O percurso diagonal da luz continua no chanfro.
+    vec3 rgb=texture2D(rgbStrip,vec2(.79*x+.21*y-phase,.5)).rgb;
+    float etching=1.-printInk.a;
+    base+=rgb*etching;
     float mask=texture2D(brush,surface).a;
     // A borda refrata a gravura em vez de colar uma luz circular sobre o cartão.
     vec2 stepUV=vec2(.0052,.0089);
@@ -55,13 +63,12 @@ void main() {
     vec2 refracted=surface+grad*vec2(.12,.17)*(1.-reveal);
     vec3 platinum=texture2D(silver,refracted).rgb;
     base=mix(base,platinum,mix(smoothstep(.18,.48,field),1.,reveal));
-    vec3 foil=mix(vec3(.86,1.,.15),vec3(.28,.95,.36),.5+.5*sin(18.*x-7.*y));
-    base+=foil*edge*.67;
+    base+=rgb*(edge*.74+.21*(1.-reveal)*glint(field-.29,.032));
     float s=x-y*.115-shift;
     float sheen=.235*glint(s-.648,.005) + .1*glint(s-.64,.00028) + .23*glint(s+.02,.0028);
     sheen+=.14*glint(s-.925,.0014)+.055*glint(s-.26,.00056);
     vec3 light=vec3(1.,.94,.98)*sheen;
-    base+=light*(1.-base)*(.97-.8*max(base.g-base.b,0.));
+    base+=light*(1.-base)*(.97-.7*etching*(1.-reveal));
   #else
     float s=x-.26*y-shift*1.4;
     base*=.91+.15*sin(6.*(x+y));
@@ -78,6 +85,10 @@ const rimShader = `
 varying vec2 surface;
 varying vec3 facing;
 uniform float shift;
+#ifdef CARD
+uniform sampler2D rgbStrip;
+uniform float phase;
+#endif
 float spot(float x,float k){return exp(-k*x*x);}
 void main(){
   vec3 n=normalize(facing);
@@ -90,7 +101,10 @@ void main(){
   #ifdef CARD
     intensity+=.22*cos(p*18.)+.7*spot(p-.035,440.);
     intensity+=.83*spot(t-.51,2100.)+.8*spot(t-.93,1300.);
-    if(p>.58 && p<.89) metal=vec3(.81,1.,.04);
+    vec3 rgb=texture2D(rgbStrip,vec2(surface.x-phase,.5)).rgb;
+    float channel=smoothstep(.47,.59,p)*(1.-smoothstep(.82,.93,p));
+    metal=mix(metal,rgb,channel);
+    intensity=mix(intensity,.91+.21*intensity,channel);
   #else
     intensity+=.27*n.z+.16*sin(t*220.);
     #ifdef GOLD
@@ -201,6 +215,7 @@ export function buildWebGL(
   const shift = { value: 0 }
   const sweep = { value: -1 }
   const reveal = { value: 0 }
+  const phase = { value: 0 }
 
   function texture(image: HTMLCanvasElement) {
     const map = new CanvasTexture(image)
@@ -213,10 +228,13 @@ export function buildWebGL(
   mask.generateMipmaps = false
   let maskVersion = -1
   const silver = texture(art.platinum)
+  const rgbStrip = { value: texture(rgbTexture()) }
+  rgbStrip.value.wrapS = RepeatWrapping
   const shape = cardOutline()
 
   function mount(group: Object3D, print: HTMLCanvasElement, card = false, gold = false) {
     const printMap = texture(print)
+    printMap.premultiplyAlpha = card
     const defines = card ? { CARD: 1 } : gold ? { GOLD: 1 } : {}
     const surface = new ShaderMaterial({
       vertexShader,
@@ -226,6 +244,8 @@ export function buildWebGL(
         shift,
         sweep,
         reveal,
+        phase,
+        rgbStrip,
         printMap: { value: printMap },
         silver: { value: silver },
         brush: { value: mask },
@@ -235,7 +255,7 @@ export function buildWebGL(
       vertexShader,
       fragmentShader: rimShader,
       defines,
-      uniforms: { shift },
+      uniforms: { shift, phase, rgbStrip },
       side: DoubleSide,
     })
     const front = card ? cardFront(shape) : new CircleGeometry(0.967, 160)
@@ -278,6 +298,7 @@ export function buildWebGL(
         renderer.setSize(w, h, false)
       } else if (
         maskVersion === art.version &&
+        phase.value === art.phase &&
         sweep.value === rig.sweep &&
         reveal.value === amount &&
         lastCard.equals(rig.card.matrixWorld) &&
@@ -289,6 +310,7 @@ export function buildWebGL(
       lastCard.copy(rig.card.matrixWorld)
       lastDollar.copy(rig.dollar.matrixWorld)
       shift.value = rig.shine
+      phase.value = art.phase
       sweep.value = rig.sweep
       reveal.value = amount
       if (maskVersion !== art.version) {

@@ -1,0 +1,28 @@
+[project]
+name = "fintrack-api"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.121,<1",
+    "pydantic>=2.11,<3",
+    "psycopg[binary]>=3.2,<4",
+    "python-dotenv>=1.1,<2",
+    "sqlalchemy>=2.0.41,<2.1",
+    "tzdata>=2025.2",
+    "uvicorn[standard]>=0.35,<1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2,<3",
+    "pytest>=8.4,<10",
+    "ruff>=0.14,<1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+lint.select = ["E4", "E7", "E9", "F", "I"]

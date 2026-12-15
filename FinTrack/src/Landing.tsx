@@ -5,6 +5,7 @@ import type { Settings } from './motion'
 import { Brand, money } from './ui'
 import { Demo } from './Access'
 import { Contours } from './Art'
+import { RgbStroke } from './scene/RgbStroke'
 import { routeHref } from './navigation'
 import './landing.css'
 
@@ -290,7 +291,14 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
             <h1>
               <span>Seu </span>
               <span>dinheiro, </span>
-              <em>sob controle.</em>
+              <em>
+                sob controle.
+                <svg className="mobile-ink" viewBox="0 0 320 18" preserveAspectRatio="none" aria-hidden="true">
+                  <RgbStroke period={320} tips={[[2, 16, 42], [318, 16, 42]]}>
+                    <path d="M2 16 Q160 -11 318 16" fill="none" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+                  </RgbStroke>
+                </svg>
+              </em>
             </h1>
             <p>Organize suas finanças sem conectar seu banco.</p>
             <Demo done={done} />
@@ -310,7 +318,10 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path pathLength="1" d="M89 160C98 111 307 54 331 80M183 187Q204 166 231 149" />
+              {/* Alinhe a parte da órbita atrás da moeda à frente, deslocada 35,45% da capa. */}
+              <RgbStroke period={700} origin={-510} tips={[[89, 160, 18], [331, 80, 22], [183, 187, 12], [231, 149, 12]]}>
+                <path pathLength="1" d="M89 160C98 111 307 54 331 80M183 187Q204 166 231 149" />
+              </RgbStroke>
             </svg>
           </button>
           <svg
@@ -319,8 +330,10 @@ export function Landing({ done, user, settings, explore, toggleExplore }: Props)
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path pathLength="1" d="M293 599 C143 616 106 609 180 592 S341 572 431 578 S518 581 541 564 C606 516 590 326 697 262" />
-            <path pathLength="1" d="M600 233 C557 311 851 199 859 172 C865 158 844 158 822 160" />
+            <RgbStroke period={700} tips={[[293, 599, 33], [697, 262, 35], [600, 233, 23], [822, 160, 21]]}>
+              <path pathLength="1" d="M293 599 C143 616 106 609 180 592 S341 572 431 578 S518 581 541 564 C606 516 590 326 697 262" />
+              <path pathLength="1" d="M600 233 C557 311 851 199 859 172 C865 158 844 158 822 160" />
+            </RgbStroke>
           </svg>
           <button hidden={!motion} className="eyebrow explore" onClick={toggleExplore} aria-pressed={explore}>
             {explore ? 'Sair do 3D' : 'Explorar 3D'}

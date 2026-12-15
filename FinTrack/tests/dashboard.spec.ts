@@ -1,5 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test'
-import { prisma } from '../server/db.js'
+import { cleanup } from './cleanup.js'
 import type { User } from '../shared/types.js'
 
 const test = base.extend<{ demo: Page }>({
@@ -16,7 +16,7 @@ const test = base.extend<{ demo: Page }>({
       await use(page)
       expect(failures).toEqual([])
     } finally {
-      await prisma.user.deleteMany({ where: { id: user.id, email: { endsWith: '@demo.fintrack.invalid' } } })
+      await cleanup(user.id)
     }
   },
 })
@@ -156,7 +156,7 @@ test('a capa e o painel dispensam botões de efeitos e preservam a preferência 
     await expect(page.locator('.workspace')).toHaveAttribute('data-motion', 'off')
     await expect(fan).toHaveCSS('animation-name', 'none')
   } finally {
-    await prisma.user.deleteMany({ where: { id, email: { endsWith: '@demo.fintrack.invalid' } } })
+    await cleanup(id)
   }
 })
 
@@ -188,7 +188,7 @@ test.describe('tela pequena', () => {
       await page.getByRole('link', { name: 'Visão geral' }).tap()
       await expect(page.getByTestId('balance')).toHaveText('R$ 8.420,00')
     } finally {
-      await prisma.user.deleteMany({ where: { id, email: { endsWith: '@demo.fintrack.invalid' } } })
+      await cleanup(id)
     }
   })
 })

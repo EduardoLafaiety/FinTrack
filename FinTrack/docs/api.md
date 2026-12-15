@@ -1,6 +1,6 @@
 # API HTTP do FinTrack
 
-O cliente consome `/api` na mesma origem. No desenvolvimento, o Vite encaminha essas requisições de `http://localhost:5173` para `http://127.0.0.1:3001`. Para inspecionar a API sem o navegador, use a segunda URL. Os tipos de retorno ficam em [shared/types.ts](../shared/types.ts). Os [testes de integração](../tests/api.test.ts) também servem de exemplos executáveis.
+O cliente consome `/api` na mesma origem. No desenvolvimento, o Vite encaminha essas requisições de `http://localhost:5173` para `http://127.0.0.1:3001`. Para inspecionar a API sem o navegador, use a segunda URL. Os tipos de retorno ficam em [shared/types.ts](../shared/types.ts). Os [testes de integração](../tests/test_api.py) também servem de exemplos executáveis.
 
 ## Convenções
 
@@ -157,5 +157,6 @@ A resposta contém `message` e, quando aplicável, `fields` com as mensagens por
 | 403 | Origem não permitida, restauração fora da demonstração ou troca de senha na demonstração |
 | 404 | Registro inexistente ou pertencente a outro usuário |
 | 409 | Duplicidade, recorrência em pausa ou vencimento desatualizado |
+| 413 | Corpo da requisição acima de 32 KiB |
 | 429 | Limite de tentativas alcançado |
 | 500 | Falha operacional registrada pelo servidor |

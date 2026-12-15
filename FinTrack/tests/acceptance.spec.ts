@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
-import { prisma } from '../server/db.js'
+import { cleanup } from './cleanup.js'
 
 const first = 'Conta principal'
 const second = 'Reserva'
@@ -154,6 +154,6 @@ test('sessão, lançamentos, orçamento e transferências persistem após recarr
       await expect(total).toContainText('R$ 1.480,00')
     })
   } finally {
-    await prisma.user.deleteMany({ where: { email } })
+    await cleanup(email)
   }
 })

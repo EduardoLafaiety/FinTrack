@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { prisma } from '../server/db.js'
+import { cleanup } from './cleanup.js'
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
@@ -181,6 +181,6 @@ test('celular: confirmar uma recorrência, revisar o orçamento e preservar o ex
       await submit('Cancelar')
     })
   } finally {
-    await prisma.user.deleteMany({ where: { email } })
+    await cleanup(email)
   }
 })

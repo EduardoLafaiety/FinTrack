@@ -1,5 +1,5 @@
 import { Plane, Raycaster, Vector2, Vector3, type Object3D } from 'three'
-import { cardH, cardW, radius, surface } from './engraving'
+import { cardH, cardW, radius, rgbBand, surface } from './engraving'
 import type { Finish } from './finish'
 import { padding, type Rig } from './layout'
 
@@ -10,6 +10,9 @@ export function buildFallback(host: HTMLElement, rig: Rig, art: Finish) {
   host.replaceChildren(field)
   host.dataset.renderer = 'fallback'
   const overlay = surface(cardW * 2, cardH * 2)
+  const light = rgbBand()
+  const edge = surface(light.width, light.height)
+  edge.drawImage(light, 0, 0)
   const plane = new Plane(new Vector3(0, 0, 1))
   const ray = new Raycaster()
   let painted = -1,
@@ -35,7 +38,19 @@ export function buildFallback(host: HTMLElement, rig: Rig, art: Finish) {
       (card ? radius + 'px' : '50%') +
       ';'
     const rim = gold ? '#935718,#ffe194,#855623,#d78f21,#fffbc6' : '#675e53,#fff8ed,#847768,#c6b7a1,#fffcef'
+    function illuminate(strip: HTMLCanvasElement, depth: number) {
+      const clip = document.createElement('div')
+      clip.style.cssText = box + 'overflow:hidden;transform:translateZ(' + depth + 'px)'
+      strip.style.cssText = 'position:absolute;left:0;top:0;max-width:none;will-change:transform;height:100%'
+      strip.style.width = strip.width + 'px'
+      clip.append(strip)
+      group.append(clip)
+    }
     for (let i = 12; i > 0; i--) {
+      if (card && i > 6 && i < 11) {
+        if (i === 10) illuminate(edge.canvas, -i)
+        continue
+      }
       const layer = document.createElement('div')
       layer.style.cssText =
         box +
@@ -43,12 +58,11 @@ export function buildFallback(host: HTMLElement, rig: Rig, art: Finish) {
         (card ? i : i * 3.1) +
         'px);background:' +
         (card
-          ? i > 6 && i < 11
-            ? '#bedf07'
-            : 'linear-gradient(120deg,' + rim + ')'
+          ? 'linear-gradient(120deg,' + rim + ')'
           : 'repeating-conic-gradient(' + rim + ' 2.25deg)')
       group.append(layer)
     }
+    if (card) illuminate(light, 0)
     face.style.cssText = box + 'transform:translateZ(.25px)'
     group.append(face)
     const flash = card ? document.createElement('div') : null
@@ -99,10 +113,12 @@ export function buildFallback(host: HTMLElement, rig: Rig, art: Finish) {
       const k = width / (padding * 1000)
       field.style.perspective = rig.camera.position.z * k + 'px'
       for (const update of parts) update(k)
+      const offset = (1 - art.phase) * (light.width - cardW)
+      light.style.transform = edge.canvas.style.transform = 'translateX(-' + offset + 'px)'
       if (painted !== amount || version !== art.version) {
         version = art.version
         painted = amount
-        art.blend(overlay, amount)
+        art.blend(overlay, amount, light, offset)
       }
     },
     dispose() {

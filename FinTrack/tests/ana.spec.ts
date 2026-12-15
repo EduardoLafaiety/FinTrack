@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test as base, type Page } from '@playwright/test'
-import { prisma } from '../server/db.js'
+import { cleanup } from './cleanup.js'
 import type { User } from '../shared/types.js'
 
 // A requisição e a página compartilham um contexto vazio e exclusivo de cada cenário.
@@ -15,9 +15,7 @@ const test = base.extend<{ demo: Page }>({
       await expect(page.getByTestId('balance')).toHaveText('R$ 8.420,00')
       await use(page)
     } finally {
-      await prisma.user.deleteMany({
-        where: { id: user.id, email: { endsWith: '@demo.fintrack.invalid' } },
-      })
+      await cleanup(user.id)
     }
   },
 })

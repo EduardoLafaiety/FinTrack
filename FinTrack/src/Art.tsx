@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from 'lucide-react'
+import { RgbStroke } from './scene/RgbStroke'
 import { money } from './ui'
 
 export function Contours() {
@@ -48,13 +49,22 @@ export function BandArt({ compact = false }: { compact?: boolean }) {
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path
-          d={
+        <RgbStroke
+          period={760}
+          tips={
             compact
-              ? 'M130 266 Q22 300 24 274 C 26 229 250 182 486 264 S 950 332 1080 270 M1147 181 C1230 186 1195 269 1063 279 S956 230 994 221'
-              : 'M210 211 Q60 233 61 216 C63 195 337 155 484 218 S646 342 917 306 M1048 235 C1146 229 1085 283 982 300 S870 288 919 270'
+              ? [[130, 266, 34], [1080, 270, 36], [1147, 181, 54], [994, 221, 34]]
+              : [[210, 211, 32], [917, 306, 40], [1048, 235, 48], [919, 270, 36]]
           }
-        />
+        >
+          <path
+            d={
+              compact
+                ? 'M130 266 Q22 300 24 274 C 26 229 250 182 486 264 S 950 332 1080 270 M1147 181 C1230 186 1195 269 1063 279 S956 230 994 221'
+                : 'M210 211 Q60 233 61 216 C63 195 337 155 484 218 S646 342 917 306 M1048 235 C1146 229 1085 283 982 300 S870 288 919 270'
+            }
+          />
+        </RgbStroke>
       </svg>
     </>
   )
