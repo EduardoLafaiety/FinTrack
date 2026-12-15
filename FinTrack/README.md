@@ -42,10 +42,10 @@ Abra [localhost:5173](http://localhost:5173) e clique em **Entrar** abaixo do sl
 
 ### Movimento e interações
 
-- Na abertura, no painel e em Movimentações, deslize o ponteiro pelo cartão para revelar o metal claro. Clique ou toque no cartão para girar a moeda. Pelo teclado, use Tab até o botão “Girar a moeda e iluminar o cartão” e pressione Enter.
+- Mova o cursor em qualquer ponto da janela, inclusive sobre os textos e botões, para inclinar o cartão e as moedas. Na abertura, no painel e em Movimentações, passe o cursor sobre o cartão para revelar o metal claro. Clique ou toque no cartão para girar a moeda. Pelo teclado, use Tab até o botão “Girar a moeda e iluminar o cartão” e pressione Enter.
 - Abra a demo, passe por uma movimentação recente e observe o dia destacado no gráfico. Use as setas nos pontos da curva. Clique em **Ver todas** e volte pelo navegador para rever a transição em sentido inverso.
-- Em Contas e Categorias, mova o ponteiro sobre as peças para mudar a perspectiva. Em Orçamentos e Recorrências, confira a marcação do consumo e do vencimento.
-- A [apresentação animada](https://eduardolafaiety.github.io/FinTrack/?efeitos=3d) inicia os efeitos automaticamente, mesmo com movimento reduzido no sistema. O link padrão segue a preferência do sistema. Uma pausa salva no FinTrack vale para ambos. Use o menu da capa ou **Meu perfil → Reduzir movimento** para ajustar a preferência neste navegador.
+- Em Contas, Categorias, Orçamentos e Recorrências, as peças e os mostradores também acompanham o cursor em toda a janela.
+- A [demonstração no GitHub Pages](https://eduardolafaiety.github.io/FinTrack/) inicia os efeitos 3D automaticamente, mesmo com movimento reduzido no sistema. A aplicação completa segue a preferência do sistema. Para pausar ou retomar as animações, use o menu da capa ou **Meu perfil → Reduzir movimento**. O FinTrack lembra sua escolha neste navegador.
 
 ### Dados de exemplo
 
@@ -132,7 +132,7 @@ Um único pacote npm compartilha tipos entre a aplicação React e a API Fastify
 
 | Camada | Organização |
 | --- | --- |
-| Interface | [React 19, TypeScript e Vite](src/main.tsx). [Gráficos em SVG](src/Charts.tsx), ícones Lucide e fontes locais. A arte financeira acompanha a navegação e respeita a preferência de movimento reduzido. |
+| Interface | [React 19, TypeScript e Vite](src/main.tsx). [Gráficos em SVG](src/Charts.tsx), ícones Lucide e fontes locais. A arte financeira acompanha a navegação e respeita a pausa salva no FinTrack. |
 | Formulários | [Componentes de gestão](src/manage) com diálogos nativos, validação por campo e preservação dos valores ao corrigir falhas. |
 | API | [Fastify 5 em Node.js](server/app.ts). Cada domínio separa rotas, validação com Zod e serviços. [Autenticação](server/auth), [cadastros](server/catalog), [movimentações](server/ledger) e [planejamento](server/planning) compartilham os [contratos TypeScript](shared/types.ts). |
 | Persistência | [Prisma 6 e PostgreSQL](prisma/schema.prisma). A [migração SQL](prisma/migrations/20261214000000_initial/migration.sql) inclui índices de histórico, chaves compostas por titular, unicidade e restrições de integridade. |

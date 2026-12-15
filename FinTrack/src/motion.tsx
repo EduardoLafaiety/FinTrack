@@ -48,12 +48,12 @@ export function useSettings(id?: string) {
   const [memory, remember] = useState<Record<string, Preferences>>({})
   const prefs = memory[key] || readPrefs(key)
   const [choice, choose] = useState(readMotion)
-  const [system, setSystem] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // No Pages, a demonstração inicia animada. Uma pausa salva no FinTrack tem prioridade.
+  const [system, setSystem] = useState(() => !__PAGES__ && matchMedia('(prefers-reduced-motion: reduce)').matches)
   const mode = choice ?? (prefs.paused ? 'off' : 'auto')
-  // O link da apresentação vale só nesta visita. Uma pausa salva tem prioridade.
-  const presentation = __PAGES__ && new URLSearchParams(location.search).get('efeitos') === '3d'
-  const motion = mode === 'auto' ? !system || presentation : mode === 'on'
+  const motion = mode === 'auto' ? !system : mode === 'on'
   useEffect(() => {
+    if (__PAGES__) return
     const m = matchMedia('(prefers-reduced-motion: reduce)')
     const listener = () => setSystem(m.matches)
     m.addEventListener('change', listener)

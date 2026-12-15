@@ -118,13 +118,20 @@ export class Rig {
     // Uma quina pode avançar além do canvas quando o cartão muda de inclinação.
     // Calcule o recuo mínimo em perspectiva, incluindo a espessura do cartão.
     if (hero > 0 && macro === 0) {
+      // Na capa, reserve espaço para o título à esquerda e os botões no topo.
+      // A restrição se desfaz com a rolagem, sem mudar a direção do giro.
+      const limit = padding * 0.97
+      const clear = lerp(limit, 0.92, hero * (1 - frame.scroll))
       let retreat = 0
       for (let i = 0; i < 8; i++) {
         const point = this.corner
           .set((i & 1 ? 1 : -1) * cardW / 2, (i & 2 ? 1 : -1) * cardH / 2, i & 4 ? -cardDepth : 0)
           .applyMatrix4(this.card.matrixWorld)
-        const extent = Math.max(Math.abs(point.x) / 500, Math.abs(point.y) / (height * 0.5))
-        retreat = Math.max(retreat, point.z + focal * (extent / (padding * 0.97) - 1))
+        const extent = Math.max(
+          Math.abs(point.x) / (500 * (point.x < 0 ? clear : limit)),
+          Math.abs(point.y) / (height * 0.5 * (point.y > 0 ? clear : limit)),
+        )
+        retreat = Math.max(retreat, point.z + focal * (extent - 1))
       }
       if (retreat > 0) {
         this.card.position.z -= retreat

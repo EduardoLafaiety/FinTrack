@@ -2,6 +2,47 @@ import { expect, test } from '@playwright/test'
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
+function withoutWebGL() {
+  const context = HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = new Proxy(context, {
+    apply(fn, element, args) {
+      return String(args[0]).includes('webgl') ? null : Reflect.apply(fn, element, args)
+    },
+  })
+}
+
+test('o cartão acompanha o mouse fora da arte e cruza a borda sem salto', async ({ page }) => {
+  await page.addInitScript(withoutWebGL)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.clock.install()
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  const card = page.locator('[data-renderer=fallback] > div > div').first()
+  await expect(card).toBeVisible()
+  const edge = await page.locator('[data-studio]').evaluate((el) => el.getBoundingClientRect().left)
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 60000)))
+  await page.clock.runFor(1200)
+
+  // A normal da face mede a inclinação sem confundir posição, escala ou brilho com o giro.
+  const normal = async (x: number, y: number) => {
+    await page.mouse.move(x, y)
+    await page.clock.runFor(320)
+    return card.evaluate((el) => {
+      const { m31, m32, m33 } = new DOMMatrix(getComputedStyle(el).transform)
+      const length = Math.hypot(m31, m32, m33)
+      return [m31 / length, m32 / length, m33 / length]
+    })
+  }
+  const delta = (a: number[], b: number[]) => Math.hypot(...a.map((value, i) => value - b[i]))
+  expect(delta(await normal(10, 10), await normal(10, 890))).toBeGreaterThan(0.14)
+  const left = await normal(10, 450)
+  const outside = await normal(edge - 2, 450)
+  const inside = await normal(edge + 2, 450)
+  expect(delta(left, outside)).toBeGreaterThan(0.08)
+  expect(delta(outside, inside)).toBeLessThan(0.07)
+  expect(delta(inside, await normal(1430, 450))).toBeGreaterThan(0.14)
+})
+
 test('as três notas terminam a entrada mesmo ao parar no início da seção', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
@@ -81,14 +122,7 @@ test('o toque só captura o giro no modo explícito e a página continua acessí
     viewport: { width: 390, height: 844 },
   })
   try {
-    await page.addInitScript(() => {
-      const context = HTMLCanvasElement.prototype.getContext
-      HTMLCanvasElement.prototype.getContext = new Proxy(context, {
-        apply(fn, element, args) {
-          return String(args[0]).includes('webgl') ? null : Reflect.apply(fn, element, args)
-        },
-      })
-    })
+    await page.addInitScript(withoutWebGL)
     await page.goto('/')
     await expect(page.locator('[data-renderer=fallback]')).toBeVisible()
     const object = page.locator('[data-studio]')

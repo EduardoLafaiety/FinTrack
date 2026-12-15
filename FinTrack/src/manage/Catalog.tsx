@@ -66,7 +66,7 @@ export function Accounts({ accounts, open, openHistory, selectedAccount, hidden 
   )
   return (
     <section className="panel manage-list account-list">
-      <div className="manage-hero" {...metalInteraction}>
+      <div className="manage-hero" ref={metalInteraction}>
         <Contours />
         <div>
           <div className="manage-label">Saldo consolidado</div>
@@ -199,7 +199,7 @@ export function Categories({ categories, open, inspect, month }: ManageProps) {
   }
   return (
     <section className="panel manage-list">
-      <div className="manage-hero coin-hero" {...metalInteraction}>
+      <div className="manage-hero coin-hero" ref={metalInteraction}>
         <Contours />
         <div>
           <div className="manage-label">

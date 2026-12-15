@@ -1,21 +1,33 @@
-import { useId, type PointerEvent } from 'react'
+import { useId } from 'react'
 import { Tag } from 'lucide-react'
 import type { Category } from '../../shared/types'
+import { viewportPointer } from '../pointer'
 import { categoryIcons } from '../ui'
 import './metal.css'
 
-// O painel é uma referência imóvel. Medir o objeto inclinado faria o reflexo oscilar.
-export const metalInteraction = {
-  onPointerMove({ currentTarget, pointerType, clientX, clientY }: PointerEvent<HTMLDivElement>) {
-    if (pointerType === 'touch' || document.documentElement.dataset.motion !== 'on') return
-    const { left, top, width, height } = currentTarget.getBoundingClientRect()
-    currentTarget.style.setProperty('--metal-x', String(((clientX - left) / width) * 2 - 1))
-    currentTarget.style.setProperty('--metal-y', String(((clientY - top) / height) * 2 - 1))
-  },
-  onPointerLeave({ currentTarget }: PointerEvent<HTMLDivElement>) {
-    currentTarget.style.removeProperty('--metal-x')
-    currentTarget.style.removeProperty('--metal-y')
-  },
+// O listener acompanha a montagem da peça. Só o painel ilustrado recebe as variáveis.
+export function metalInteraction(panel: HTMLDivElement | null) {
+  if (!panel) return
+  const { style } = panel
+  function move(event: PointerEvent) {
+    if (event.pointerType === 'touch' || document.documentElement.dataset.motion !== 'on' ||
+        document.querySelector('dialog[open]')) return
+    const { x, y } = viewportPointer(event)
+    style.setProperty('--metal-x', String(x))
+    style.setProperty('--metal-y', String(y))
+  }
+  function reset() {
+    style.removeProperty('--metal-x')
+    style.removeProperty('--metal-y')
+  }
+  window.addEventListener('pointermove', move, { passive: true })
+  document.documentElement.addEventListener('pointerleave', reset)
+  window.addEventListener('blur', reset)
+  return () => {
+    window.removeEventListener('pointermove', move)
+    document.documentElement.removeEventListener('pointerleave', reset)
+    window.removeEventListener('blur', reset)
+  }
 }
 
 export function Ink() {

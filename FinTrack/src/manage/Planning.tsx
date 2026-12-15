@@ -85,7 +85,7 @@ export function Budgets(props: ManageProps) {
   const remaining = limit - spent
   return (
     <section className="panel manage-list budget-list">
-      <div className="manage-hero budget-hero" {...metalInteraction}>
+      <div className="manage-hero budget-hero" ref={metalInteraction}>
         <div>
           <div className="manage-label">Gastos nas categorias com limite</div>
           <strong className="manage-total">
@@ -218,7 +218,7 @@ export function Recurrences(props: ManageProps) {
   return (
     <section className="panel manage-list recurring-groups">
       {first && (
-        <div className="manage-hero due-hero" {...metalInteraction}>
+        <div className="manage-hero due-hero" ref={metalInteraction}>
           <div>
             <div className="manage-label">
               {first.nextDate < props.day ? 'Vencimento em atraso' : 'Próximo vencimento'}

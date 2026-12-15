@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { viewportPointer } from '../pointer'
 import { buildFallback } from './fallback'
 import { Finish } from './finish'
 import {
@@ -162,7 +163,7 @@ function mount(host: HTMLDivElement) {
     const t = elapsed * elapsed * (3 - 2 * elapsed)
     current = from && elapsed < 1 ? interpolate(from, target, t) : target
     const { hero, macro, width, height } = current
-    const active = options.motion && !modals && options.mode !== 'access'
+    const active = options.motion && !modals
     // Inicie o giro depois do primeiro desenho. A criação das texturas e a
     // compilação dos shaders podem consumir a duração inteira da entrada.
     if (entrance && active && engine) {
@@ -246,31 +247,33 @@ function mount(host: HTMLDivElement) {
       !options.motion ||
       (event.pointerType === 'touch' && !options.explore) ||
       options.mode === 'none' ||
-      options.mode === 'access' ||
       document.querySelector('dialog[open]')
     )
       return
     const { clientX, clientY } = event
-    const u = (clientX - current.x) / current.width,
-      v = (clientY - current.y) / current.height
-    if (u < 0 || u > 1 || v < 0 || v > 1) {
-      // Paralaxe de baixa amplitude fora do objeto. A máscara continua restrita à face.
-      if (event.pointerType === 'touch' || current.y + current.height <= 0) return release()
-      pen = undefined
-      targetX = (2 * clientX / innerWidth - 1) * 0.34
-      targetY = (2 * clientY / innerHeight - 1) * 0.28
-      wake(90)
-      return
+    if (current.y + current.height * (1 + margin) <= 0 || current.y - current.height * margin >= innerHeight)
+      return release()
+    const u = (clientX - current.x) / current.width
+    const v = (clientY - current.y) / current.height
+    if (event.pointerType === 'touch') {
+      // O gesto de exploração continua limitado ao cartão para preservar a rolagem.
+      if (u < 0 || u > 1 || v < 0 || v > 1) return release()
+      targetX = (u * 2 - 1) * 2.7
+      targetY = (v * 2 - 1) * 2.7
+    } else {
+      const cursor = viewportPointer(event)
+      targetX = cursor.x
+      targetY = cursor.y
     }
-    const reach = options.explore ? 2.7 : 1
-    targetX = (u * 2 - 1) * reach
-    targetY = (v * 2 - 1) * reach
-    pen = { x: clientX, y: clientY }
+    // Somente o pincel de metal segue a posição física sobre a superfície.
+    pen = u >= -margin && u <= 1 + margin && v >= -margin && v <= 1 + margin
+      ? { x: clientX, y: clientY }
+      : undefined
     wake(90)
   }
 
   function scroll() {
-    release()
+    pen = undefined
     scrollingUntil = performance.now() + (options.mode === 'landing' ? 420 : 120)
     wake(options.mode === 'landing' ? 620 : 300)
   }

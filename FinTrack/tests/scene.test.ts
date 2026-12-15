@@ -2,7 +2,23 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Vector3 } from 'three'
 import { cardDepth, cardH, cardW } from '../src/scene/engraving'
-import { Rig } from '../src/scene/layout'
+import { padding, Rig } from '../src/scene/layout'
+
+test('o cartão preserva a margem do título e do menu nos quatro cantos da janela', () => {
+  const rig = new Rig()
+  const frame = { x: 0, y: 0, width: 906, height: 744, hero: 1, macro: 0, trail: 0, scroll: 0 }
+  for (const [px, py] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    for (const drift of [-1.32, 0, 1.32]) {
+      rig.setFrame(frame, px, py, { drift, pulse: 0, spin: 0, glint: -1 })
+      for (const x of [-cardW / 2, cardW / 2]) {
+        for (const y of [-cardH / 2, cardH / 2]) {
+          const corner = new Vector3(x, y, 0).applyMatrix4(rig.card.matrixWorld).project(rig.camera)
+          assert.ok(Math.max(-corner.x, corner.y) * padding < 0.921)
+        }
+      }
+    }
+  }
+})
 
 test('as duas faces do cartão ficam dentro do quadro durante a rolagem', () => {
   const rig = new Rig()
